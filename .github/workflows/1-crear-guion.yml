@@ -83,7 +83,7 @@ jobs:
           BASE="${{ github.server_url }}/${{ github.repository }}"
           {
             echo "## 📁 Tu episodio: \`$CARPETA\`"
-            echo "1. 📖 [Instrucciones para crear las imágenes]($BASE/blob/${{ github.ref_name }}/$CARPETA/INSTRUCCIONES_IMAGENES.txt)"
+            echo "1. 📖 [Instrucciones para crear las imágenes]($BASE/blob/${{ github.ref_name }}/$CARPETA/INSTRUCCIONES_IMAGENES.txt) · [🤖 prompts en lote para Flow]($BASE/tree/${{ github.ref_name }}/$CARPETA/flow_lotes)"
             if [ "$FORMATO" = "ambos" ]; then LISTA="vertical horizontal"; else LISTA="$FORMATO"; fi
             for F in $LISTA; do
               echo "2. ⬆️ [Sube aquí las imágenes $F]($BASE/upload/${{ github.ref_name }}/$CARPETA/imagenes_$F) (llámalas 1, 2, 3…) · o [clips animados $F]($BASE/upload/${{ github.ref_name }}/$CARPETA/clips_$F) (opcional)"

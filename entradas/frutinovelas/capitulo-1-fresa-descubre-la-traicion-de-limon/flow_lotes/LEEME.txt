@@ -1,0 +1,17 @@
+PROMPTS EN LOTE PARA GOOGLE FLOW (extensiones de Chrome como Auto Flow o Veo Automation)
+====================================================================================
+Cada archivo trae un prompt por línea, en orden (escena 1, 2, 3…), con una línea en blanco entre ellos.
+Pega el contenido o importa el .txt en la extensión.
+
+1_fichas_personajes.txt  → opcional: fichas para usar como «ingredientes» en Flow.
+2_imagenes_<formato>.txt → una imagen por escena (Nano Banana).
+3_videos_<formato>.txt   → un clip por escena (Veo), con los diálogos exactos en español.
+   Si solo quieres animar 2 o 3 escenas, borra las demás líneas; mira la sección ⭐ de
+   INSTRUCCIONES_IMAGENES.txt para saber cuáles lucen más.
+
+CÓMO SUBIR LO DESCARGADO A GITHUB
+Imágenes → imagenes_<formato>/   Clips → clips_<formato>/
+Lo más seguro es llamarlas 1, 2, 3… (o escena_01…). Si las subes con el nombre que trae la
+descarga, el programa las ordena por nombre y las reparte en orden, pero SOLO si subiste justo
+tantas como escenas faltan (por ejemplo las 8 imágenes, o los 8 clips). Si solo animaste algunas
+escenas, renombra esos clips con su número de escena (por ejemplo 5.mp4).

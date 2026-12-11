@@ -284,6 +284,8 @@ def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: P
                 t.append(f"   Movimiento (para animarla en Flow/Kling): {escena['animacion']}")
             t.append("")
     destino.write_text("\n".join(t), encoding="utf-8")
+    from .lotes_flow import escribir_lotes
+    escribir_lotes(guion, carpeta_proyecto, formatos)
 
 
 def imagenes_manuales(guion: dict, carpeta: Path, carpeta_clips: Path) -> tuple[list, dict, list[str]]:
@@ -301,9 +303,44 @@ def imagenes_manuales(guion: dict, carpeta: Path, carpeta_clips: Path) -> tuple[
         imagenes.append(imagen)
         if clip:
             clips[escena["numero"]] = clip
-        if not imagen and not clip:
-            faltan.append(nombre)
+    # Archivos con el nombre de la descarga (sin número de escena): si hay justo tantos como escenas
+    # sin archivo, se reparten en orden de nombre. Si no coinciden, no se adivina (hay que renombrar).
+    sueltas = _sin_numero(carpeta, EXTENSIONES, imagenes)
+    if len(sueltas) != sum(1 for i in imagenes if i is None):
+        sueltas = []
+    for i, escena in enumerate(guion["escenas"]):
+        if imagenes[i] is None and sueltas:
+            imagenes[i] = sueltas.pop(0)
+            print(f"   ↳ escena {escena['numero']}: uso {imagenes[i].name} (por orden de nombre)")
+    sueltos = _sin_numero(carpeta_clips, EXT_VIDEO, list(clips.values()))
+    if len(sueltos) != len(guion["escenas"]) - len(clips):
+        sueltos = []
+    for escena in guion["escenas"]:
+        if escena["numero"] not in clips and sueltos:
+            clips[escena["numero"]] = sueltos.pop(0)
+            print(f"   ↳ escena {escena['numero']}: uso el clip {clips[escena['numero']].name} (por orden de nombre)")
+    for c, ext, usados in ((carpeta, EXTENSIONES, imagenes), (carpeta_clips, EXT_VIDEO, list(clips.values()))):
+        for suelto in _sin_numero(c, ext, usados):
+            print(f"   ⚠️ No sé a qué escena va {mostrar(suelto)}: renómbralo con su número (por ejemplo 5{suelto.suffix}).")
+    for escena, imagen in zip(guion["escenas"], imagenes):
+        if not imagen and escena["numero"] not in clips:
+            faltan.append(f"escena_{escena['numero']:02d}")
     return imagenes, clips, faltan
+
+
+def _orden_natural(ruta: Path) -> list:
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", ruta.name)]
+
+
+def _sin_numero(carpeta: Path, extensiones, usados: list) -> list[Path]:
+    """Archivos de la carpeta que no se llaman como una escena (1, escena_01…) y que aún no se usaron."""
+    if not carpeta.exists():
+        return []
+    usados = {u for u in usados if u}
+    libres = [a for a in carpeta.iterdir()
+              if a.suffix.lower() in extensiones and a not in usados
+              and not re.fullmatch(r"(?:escena)?[ _-]?0*\d+", nombre_archivo(a.stem))]
+    return sorted(libres, key=_orden_natural)
 
 
 def preparar_carpetas_fichas(guion: dict, carpeta_proyecto: Path, carpeta_serie: Path) -> None:
