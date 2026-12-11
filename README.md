@@ -68,6 +68,23 @@ En vez de crear las imágenes una por una en la app de Gemini, Colab puede dibuj
 
 > Si Colab dice que el modelo necesita permiso (error 401), crea una cuenta gratis en <https://huggingface.co>, acepta las condiciones del modelo FLUX.2-klein-4B y guarda tu token de Hugging Face como secreto `HF_TOKEN` en Colab.
 
+### 🤖 Imágenes 100% automáticas con Kaggle (gratis, sin abrir nada)
+
+GitHub no tiene tarjeta gráfica, así que manda a dibujar las imágenes a **Kaggle** (de Google), que da **30 horas de GPU gratis por semana**. Un capítulo usa unos 15 a 30 minutos. Usa el mismo modelo que Colab (FLUX.2 klein, uso comercial permitido) y respeta las imágenes y clips que subas tú.
+
+**Preparación (solo una vez, unos 5 minutos):**
+1. Crea una cuenta en <https://www.kaggle.com> (puedes entrar con tu cuenta de Google).
+2. **Verifica tu celular:** en Kaggle, toca tu foto → **Settings** → **Phone verification**. Sin esto Kaggle no presta la GPU.
+3. En la misma página **Settings**, sección **API**, presiona **Generate New Token** y copia el token.
+4. En GitHub, crea dos secretos (como hiciste con `GEMINI_API_KEY`, en *Settings → Secrets and variables → Actions → New repository secret*):
+   - `KAGGLE_USERNAME`: tu nombre de usuario de Kaggle (aparece en la dirección de tu perfil: kaggle.com/**tu-usuario**).
+   - `KAGGLE_API_TOKEN`: el token que copiaste.
+
+**Cada capítulo:**
+1. **1) Crear guion** (como siempre).
+2. **3) Imágenes automáticas (Kaggle) + video** con la misma historia y serie. Espera unos 30 minutos y listo: imágenes y video. El enlace de descarga aparece al final de la ejecución, igual que en «2) Armar video».
+3. ¿Alguna imagen no te gustó? Hazla en Gemini y súbela con su número, o ejecuta otra vez la acción 3 escribiendo esos números en *escenas a rehacer* (por ejemplo `3,5`). ¿Animaste escenas en Flow? Súbelas a `clips_vertical` y ejecuta **2) Armar video**.
+
 ### Crear un episodio
 
 **Paso 1: el guion**
@@ -373,6 +390,7 @@ videos_ia/
   demo.py                 ← la prueba gratis sin IA
 pruebas/simulacion.py     ← prueba completa con Gemini simulado (no gasta)
 colab/crear_imagenes.ipynb ← cuaderno de Colab que dibuja las imágenes con FLUX.2 klein
+kaggle/kernel_plantilla.py ← lo que corre en Kaggle (lo envía la acción 3)
 .github/workflows/        ← las acciones para usarlo desde la tableta
 entradas/                 ← episodios hechos con GitHub Actions (guion, tus imágenes y clips)
 ```

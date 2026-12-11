@@ -20,6 +20,12 @@ for celda in cuaderno["cells"]:
         ast.parse("".join(celda["source"]))
 print("✓ cuaderno válido")
 
+# El script que se envía a Kaggle es Python válido una vez puestos los parámetros
+plantilla = (RAIZ / "kaggle" / "kernel_plantilla.py").read_text(encoding="utf-8")
+assert "PARAMETROS = {}" in plantilla
+ast.parse(plantilla.replace("PARAMETROS = {}", 'PARAMETROS = {"serie": "biblicas"}', 1))
+print("✓ script de Kaggle válido")
+
 # 2. Generación con un modelo falso
 torch_falso = types.ModuleType("torch")
 torch_falso.Generator = lambda *a: types.SimpleNamespace(manual_seed=lambda s: None)

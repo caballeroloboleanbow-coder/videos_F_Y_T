@@ -25,6 +25,14 @@ on:
         required: false
         default: ""
 
+  workflow_call:
+    inputs:
+      historia: {type: string, required: true}
+      serie: {type: string, required: true}
+      formato: {type: string, required: false, default: vertical}
+      voz: {type: string, required: false, default: piper}
+      musica: {type: string, required: false, default: ""}
+
 permissions:
   contents: write
 
@@ -46,6 +54,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}  # lo más nuevo (incluye imágenes recién subidas)
 
       - uses: actions/setup-python@v5
         with:
