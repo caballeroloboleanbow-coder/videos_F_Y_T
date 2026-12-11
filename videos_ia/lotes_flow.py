@@ -37,7 +37,7 @@ def prompt_ficha_lote(guion: dict, personaje: dict) -> str:
 
 def prompt_imagen_lote(guion: dict, escena: dict, proporcion: str) -> str:
     return _una_linea(
-        f"Scene {escena['numero']} of an animated short film. {escena['descripcion_visual']} "
+        f"A scene from an animated short film. {escena['descripcion_visual']} "
         f"{_personajes(guion, escena['personajes'])}Art style: {guion['estilo_visual']}. "
         f"{ENCUADRE.get(proporcion, ENCUADRE['9:16'])}. Highly detailed, cinematic lighting, "
         "no text, no letters, no watermark."
