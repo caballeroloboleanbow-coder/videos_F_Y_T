@@ -12,6 +12,23 @@ hecho en Flow, Veo, Kling u otra app. Crea primero la imagen, anímala en esa ap
 de «Movimiento» de cada escena y guarda el clip en la carpeta clips_... como escena_01.mp4.
 Si una escena tiene clip, se usa el clip; si no, la imagen con movimiento suave.
 
+⭐ ESCENAS RECOMENDADAS PARA ANIMAR EN FLOW (opcional, las que más lucen)
+----------------------------------------------------------------------
+En Flow elige «Imagen a video» (Frames to video), sube la imagen de la escena, pega el texto
+de abajo y guarda el clip en la carpeta clips_vertical con el número de la escena.
+[pendiente] Escena 1 → guardar como entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_01.mp4
+---
+Fresa enters quickly from the left, trembling in shock as Plátano quickly jumps away from Limón. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles.
+---
+[pendiente] Escena 5 → guardar como entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_05.mp4
+---
+Limón steps forward proudly as Plátano bends backwards awkwardly, looking cowardly. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles.
+---
+[pendiente] Escena 7 → guardar como entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_07.mp4
+---
+Limón points ominously toward the background shadow of a kitchen blender while Fresa covers her mouth in sheer horror. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles.
+---
+
 Consejos: si una imagen no te gusta, pide «otra versión» en el mismo chat. Si un personaje
 sale distinto, adjunta de nuevo su ficha y escribe «igual a la imagen adjunta».
 
@@ -25,14 +42,14 @@ Character reference sheet of the character Fresa. a bright red ripe strawberry h
 ---
 
 [FALTA] Ficha de Plátano
-   Guardar como: series/frutinovelas/personajes/plátano.png
+   Guardar como: series/frutinovelas/personajes/platano.png
    (Personaje fijo de la serie: esta ficha se usa en todos los episodios.)
 ---
 Character reference sheet of the character Plátano. a tall elegant yellow banana gentleman with a confident smile, thick eyebrows, a small black bow tie and a slight brown freckle spot on his cheek. Full body, front view and three-quarter view side by side, neutral expression, plain light background, no text, no labels. Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. 16:9 aspect ratio.
 ---
 
 [FALTA] Ficha de Limón
-   Guardar como: series/frutinovelas/personajes/limón.png
+   Guardar como: series/frutinovelas/personajes/limon.png
    (Personaje fijo de la serie: esta ficha se usa en todos los episodios.)
 ---
 Character reference sheet of the character Limón. a glossy bright yellow lemon villainess with narrow sly eyes, purple eyeshadow, red lipstick and a tiny pearl earring. Full body, front view and three-quarter view side by side, neutral expression, plain light background, no text, no labels. Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. 16:9 aspect ratio.

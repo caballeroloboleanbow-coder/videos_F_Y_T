@@ -65,6 +65,17 @@ try:
     assert len(nuevas) == esperado, (len(nuevas), esperado)
     assert llamadas[-2][2] == 2 and llamadas[-1][2] == 0, llamadas  # escena 1 usa 2 referencias
     assert gi.generar(ModeloFalso(), "frutinovelas", "prueba-colab", ["vertical"], base) == []
+    # Si cambias una escena a mano (hecha en Gemini), Colab no la toca aunque pidas rehacer todas
+    escena1 = capitulo / "imagenes_vertical" / "escena_01.png"
+    Image.new("RGB", (50, 50), (0, 255, 0)).save(escena1)
+    rehechas = gi.generar(ModeloFalso(), "frutinovelas", "prueba-colab", ["vertical"], base,
+                          rehacer_escenas="todas")
+    assert [r.name for r in rehechas] == ["escena_02.png"], rehechas
+    assert Image.open(escena1).size == (50, 50)
+    assert gi.generar(ModeloFalso(), "frutinovelas", "prueba-colab", ["vertical"], base,
+                      rehacer_escenas="2")[0].name == "escena_02.png"
+    instrucciones = (capitulo / "INSTRUCCIONES_IMAGENES.txt").read_text(encoding="utf-8")
+    assert "ESCENAS RECOMENDADAS PARA ANIMAR EN FLOW" in instrucciones
     print("✓ generación simulada:", llamadas)
 finally:
     shutil.rmtree(base, ignore_errors=True)

@@ -154,6 +154,26 @@ def crear_imagenes_escenas(cfg: Config, guion: dict, fichas: dict[str, Path], ca
 
 # ---------- modo manual (app de Gemini, gratis) ----------
 
+def escenas_para_animar(guion: dict, cuantas: int = 3) -> list[dict]:
+    """Elige las escenas que más lucen animadas: el gancho, el clímax y la de más personajes."""
+    escenas = guion["escenas"]
+    if len(escenas) <= cuantas:
+        return list(escenas)
+    elegidas = [escenas[0]]  # el primer segundo engancha
+    climax = escenas[-2] if len(escenas) > 2 else escenas[-1]  # la última suele ser la despedida
+    centro = [e for e in escenas[1:-2] if e is not climax]
+    if centro and cuantas >= 3:
+        elegidas.append(max(centro, key=lambda e: (len(e["personajes"]), len(e["lineas"]))))
+    elegidas.append(climax)
+    return sorted(elegidas[:cuantas], key=lambda e: e["numero"])
+
+
+def prompt_animacion(guion: dict, escena: dict) -> str:
+    return (f"{escena.get('animacion') or 'Gentle cinematic camera movement.'} "
+            "Keep the characters, faces, colors and art style exactly as in the image. "
+            "Smooth cinematic motion, no text, no subtitles.")
+
+
 def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: Path,
                            formatos: dict[str, str], destino: Path) -> None:
     """Escribe un archivo con los prompts, en orden, y dónde guardar cada imagen.
@@ -175,6 +195,22 @@ def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: P
     t.append("de «Movimiento» de cada escena y guarda el clip en la carpeta clips_... como escena_01.mp4.")
     t.append("Si una escena tiene clip, se usa el clip; si no, la imagen con movimiento suave.")
     t.append("")
+    destacadas = escenas_para_animar(guion)
+    if destacadas:
+        primer_formato = next(iter(formatos))
+        t.append("⭐ ESCENAS RECOMENDADAS PARA ANIMAR EN FLOW (opcional, las que más lucen)")
+        t.append("-" * 70)
+        t.append("En Flow elige «Imagen a video» (Frames to video), sube la imagen de la escena, pega el texto")
+        t.append(f"de abajo y guarda el clip en la carpeta clips_{primer_formato} con el número de la escena.")
+        for escena in destacadas:
+            carpeta_clips = carpeta_proyecto / f"clips_{primer_formato}"
+            nombre = f"escena_{escena['numero']:02d}"
+            hecho = "✓ YA TIENES CLIP" if buscar_clip(carpeta_clips, nombre) else "pendiente"
+            t.append(f"[{hecho}] Escena {escena['numero']} → guardar como {mostrar(carpeta_clips / (nombre + '.mp4'))}")
+            t.append("---")
+            t.append(prompt_animacion(guion, escena))
+            t.append("---")
+        t.append("")
     t.append("Consejos: si una imagen no te gusta, pide «otra versión» en el mismo chat. Si un personaje")
     t.append("sale distinto, adjunta de nuevo su ficha y escribe «igual a la imagen adjunta».")
     t.append("")

@@ -61,8 +61,9 @@ def montar_escena(imagen: Path, audio: Path, clip: Path | None, movimiento: str,
 
     cubrir = f"scale={ancho}:{alto}:force_original_aspect_ratio=increase,crop={ancho}:{alto}"
     if clip:
-        entrada = ["-stream_loop", "-1", "-i", str(clip.resolve())]
-        video = f"[0:v]{cubrir},fps={FPS},setsar=1"
+        # si el clip es más corto que la voz, se queda quieto en su último cuadro (no se repite)
+        entrada = ["-i", str(clip.resolve())]
+        video = f"[0:v]{cubrir},fps={FPS},setsar=1,tpad=stop_mode=clone:stop_duration={total:.3f}"
     else:
         entrada = ["-i", str(imagen.resolve())]
         grande = f"scale={ancho * 2}:{alto * 2}:force_original_aspect_ratio=increase,crop={ancho * 2}:{alto * 2}"
