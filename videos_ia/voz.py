@@ -116,8 +116,119 @@ def _unir_lineas(audios: list[Path], destino: Path) -> None:
         raise RuntimeError("FFmpeg falló al unir las voces:\n" + resultado.stderr[-1500:])
 
 
-def crear_voces(cfg: Config, serie: dict, guion: dict, carpeta: Path, demo: bool = False) -> list[Path]:
+EXT_AUDIO = (".mp3", ".wav", ".m4a", ".ogg", ".aac", ".opus")
+
+
+def _buscar_audio(carpeta: Path, nombre: str) -> Path | None:
+    if not carpeta.exists():
+        return None
+    for archivo in carpeta.iterdir():
+        if archivo.stem.lower() == nombre and archivo.suffix.lower() in EXT_AUDIO:
+            return archivo
+    return None
+
+
+def _marcas_proporcionales(escena: dict, total: float) -> list[dict]:
+    """Reparte la duración del audio entre las líneas según su largo (para los subtítulos)."""
+    largos = [len(l["texto"]) for l in escena["lineas"]]
+    suma = sum(largos) or 1
+    marcas, inicio = [], 0.0
+    for linea, largo in zip(escena["lineas"], largos):
+        fin = inicio + total * largo / suma
+        marcas.append({"habla": linea["habla"], "texto": linea["texto"], "inicio": inicio, "fin": fin})
+        inicio = fin
+    return marcas
+
+
+def _convertir(origen: Path, destino: Path, segundos_silencio: float | None = None) -> None:
+    if segundos_silencio is not None:
+        entrada = ["-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo", "-t", f"{segundos_silencio:.2f}"]
+    else:
+        entrada = ["-i", str(origen)]
+    resultado = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *entrada,
+                                "-ar", "48000", "-ac", "2", str(destino)], capture_output=True, text=True)
+    if resultado.returncode != 0:
+        raise RuntimeError(f"No pude leer el audio {origen}:\n" + resultado.stderr[-800:])
+
+
+def escribir_guion_para_grabar(guion: dict, carpeta_manual: Path, destino: Path) -> None:
+    t = [f"GUION PARA GRABAR «{guion['titulo']}»", "=" * 60,
+         "Graba cada escena en un archivo aparte (con el celular o la computadora) y guárdalo en:",
+         f"   {carpeta_manual}",
+         "con el nombre escena_01, escena_02... (puede ser .mp3, .m4a, .wav u .ogg).",
+         "Deja medio segundo de silencio al empezar y al terminar cada grabación.", ""]
+    for escena in guion["escenas"]:
+        t.append(f"--- escena_{escena['numero']:02d} ---")
+        for l in escena["lineas"]:
+            emocion = f" ({l['emocion']})" if l.get("emocion") else ""
+            t.append(f"{l['habla']}{emocion}: {l['texto']}")
+        t.append("")
+    destino.write_text("\n".join(t), encoding="utf-8")
+
+
+def crear_voces(cfg: Config, serie: dict, guion: dict, carpeta: Path, demo: bool = False,
+                modo: str = "gemini") -> list[Path]:
+    """modo: "gemini" (voz con IA), "manual" (tus grabaciones) o "ninguna" (sin voz, solo subtítulos)."""
     carpeta.mkdir(parents=True, exist_ok=True)
+    if modo == "manual" and not demo:
+        return _voces_manuales(guion, carpeta)
+    if modo == "ninguna" and not demo:
+        return _sin_voz(guion, carpeta)
+    try:
+        return _voces_ia(cfg, serie, guion, carpeta, demo)
+    except Exception as error:  # noqa: BLE001
+        raise RuntimeError(
+            f"{error}\n\nSi la voz de Gemini no funciona con tu clave gratuita, puedes:\n"
+            "  • grabar tu propia voz:      agrega --voz manual\n"
+            "  • hacer el video sin voz:    agrega --voz ninguna  (solo subtítulos y música)"
+        ) from error
+
+
+def _voces_manuales(guion: dict, carpeta: Path) -> list[Path]:
+    manual = carpeta.parent / "voz_manual"
+    manual.mkdir(exist_ok=True)
+    escribir_guion_para_grabar(guion, manual, carpeta.parent / "GUION_PARA_GRABAR.txt")
+    faltan = [f"escena_{e['numero']:02d}" for e in guion["escenas"]
+              if not _buscar_audio(manual, f"escena_{e['numero']:02d}")]
+    if faltan:
+        raise SystemExit(
+            f"\n🎙️  Faltan tus grabaciones: {', '.join(faltan)}\n"
+            f"   Lee el guion en: {carpeta.parent / 'GUION_PARA_GRABAR.txt'}\n"
+            f"   Guarda los audios en: {manual}\n"
+            "   Luego vuelve a ejecutar el mismo comando."
+        )
+    rutas = []
+    for escena in guion["escenas"]:
+        nombre = f"escena_{escena['numero']:02d}"
+        origen = _buscar_audio(manual, nombre)
+        destino = carpeta / f"manual_{nombre}.wav"
+        tiempos = destino.with_suffix(".json")
+        # se vuelve a convertir si cambiaste la grabación
+        if not destino.exists() or origen.stat().st_mtime > destino.stat().st_mtime:
+            _convertir(origen, destino)
+            tiempos.write_text(json.dumps(_marcas_proporcionales(escena, duracion(destino)), ensure_ascii=False, indent=2),
+                               encoding="utf-8")
+        rutas.append(destino)
+    print(f"   ✓ uso tus grabaciones de {manual}")
+    return rutas
+
+
+def _sin_voz(guion: dict, carpeta: Path) -> list[Path]:
+    rutas = []
+    for escena in guion["escenas"]:
+        destino = carpeta / f"escena_{escena['numero']:02d}_silencio.wav"
+        palabras = sum(len(l["texto"].split()) for l in escena["lineas"])
+        segundos = max(palabras / 2.3, 2.5)  # tiempo para leer los subtítulos
+        if not destino.exists():
+            _convertir(destino, destino, segundos_silencio=segundos)
+        destino.with_suffix(".json").write_text(
+            json.dumps(_marcas_proporcionales(escena, segundos), ensure_ascii=False, indent=2), encoding="utf-8")
+        rutas.append(destino)
+    print("   ✓ video sin voz (solo subtítulos); te recomiendo agregar --musica")
+    return rutas
+
+
+def _voces_ia(cfg: Config, serie: dict, guion: dict, carpeta: Path, demo: bool = False) -> list[Path]:
     locutor = Locutor(cfg, serie, guion, demo)
     rutas = []
     for escena in guion["escenas"]:

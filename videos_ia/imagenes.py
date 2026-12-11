@@ -1,15 +1,66 @@
-"""Paso 2: crear las imágenes con Nano Banana (fichas de personajes + una imagen por escena)."""
+"""Paso 3: imágenes (fichas de personajes + una imagen por escena).
+
+Dos maneras:
+- automática: el programa las pide a Nano Banana por la API (se paga por imagen);
+- manual: el programa escribe un archivo con los prompts y tú creas las imágenes
+  gratis en la app de Gemini, y las guardas con el nombre que te indica.
+"""
 
 from pathlib import Path
 
 from .config import Config
 from .gemini import con_reintentos, crear_cliente, decodificar, imagen_a_parte
 
+EXTENSIONES = (".png", ".jpg", ".jpeg", ".webp")
 
-def _nombre_archivo(texto: str) -> str:
+
+def nombre_archivo(texto: str) -> str:
     limpio = "".join(c if c.isalnum() else "_" for c in texto.lower())
     return limpio.strip("_") or "personaje"
 
+
+def buscar_imagen(carpeta: Path, nombre: str) -> Path | None:
+    """Busca nombre.png / .jpg / .jpeg / .webp (sin importar mayúsculas)."""
+    if not carpeta.exists():
+        return None
+    for archivo in carpeta.iterdir():
+        if archivo.stem.lower() == nombre.lower() and archivo.suffix.lower() in EXTENSIONES:
+            return archivo
+    return None
+
+
+def carpeta_ficha(personaje: dict, carpeta: Path, carpeta_serie: Path) -> Path:
+    return carpeta_serie if personaje.get("recurrente") else carpeta
+
+
+# ---------- prompts (los mismos para la API y para el modo manual) ----------
+
+def prompt_ficha(guion: dict, personaje: dict) -> str:
+    return (
+        f"Character reference sheet of the character {personaje['nombre']}. "
+        f"{personaje['descripcion_visual']}. Full body, front view and three-quarter view side by side, "
+        f"neutral expression, plain light background, no text, no labels. Art style: {guion['estilo_visual']}."
+    )
+
+
+def prompt_escena(guion: dict, escena: dict, proporcion: str, con_referencias: bool) -> str:
+    consistencia = (
+        "Keep every character exactly as in their reference image (same face, hair, clothes and colors). "
+        if con_referencias and escena["personajes"] else ""
+    )
+    if proporcion == "16:9":
+        encuadre = "Wide cinematic horizontal composition, 16:9 aspect ratio"
+    else:
+        encuadre = ("Vertical 9:16 aspect ratio for a phone screen, main subject centered, "
+                    "leave the bottom quarter calm for subtitles")
+    return (
+        f"Create one scene of an animated short film. Scene: {escena['descripcion_visual']} "
+        f"{consistencia}Art style: {guion['estilo_visual']}. {encuadre}. "
+        "Highly detailed, cinematic lighting, no text, no letters, no watermark."
+    )
+
+
+# ---------- modo automático (API) ----------
 
 def _generar(cliente, cfg: Config, partes: list, proporcion: str, destino: Path, descripcion: str) -> None:
     def pedir():
@@ -43,21 +94,19 @@ def crear_fichas_personajes(cfg: Config, guion: dict, carpeta: Path, carpeta_ser
     cliente = None
     fichas = {}
     for personaje in guion["personajes"]:
-        destino = carpeta_serie if personaje.get("recurrente") else carpeta
+        destino = carpeta_ficha(personaje, carpeta, carpeta_serie)
         destino.mkdir(parents=True, exist_ok=True)
-        ruta = destino / f"{_nombre_archivo(personaje['nombre'])}.png"
-        fichas[personaje["nombre"]] = ruta
-        if ruta.exists():
+        existente = buscar_imagen(destino, nombre_archivo(personaje["nombre"]))
+        if existente:
+            fichas[personaje["nombre"]] = existente
             print(f"   ✓ ficha de {personaje['nombre']} (ya existía)")
             continue
+        ruta = destino / f"{nombre_archivo(personaje['nombre'])}.png"
+        fichas[personaje["nombre"]] = ruta
         cliente = cliente or crear_cliente(cfg)
-        prompt = (
-            f"Character reference sheet of the character {personaje['nombre']}. "
-            f"{personaje['descripcion_visual']}. Full body, front view and three-quarter view side by side, "
-            f"neutral expression, plain light background, no text, no labels. Art style: {guion['estilo_visual']}."
-        )
         print(f"   … creando ficha de {personaje['nombre']}")
-        _generar(cliente, cfg, [{"type": "text", "text": prompt}], "16:9", ruta, f"la ficha de {personaje['nombre']}")
+        _generar(cliente, cfg, [{"type": "text", "text": prompt_ficha(guion, personaje)}], "16:9", ruta,
+                 f"la ficha de {personaje['nombre']}")
     return fichas
 
 
@@ -65,34 +114,99 @@ def crear_imagenes_escenas(cfg: Config, guion: dict, fichas: dict[str, Path], ca
     carpeta.mkdir(parents=True, exist_ok=True)
     cliente = None
     rutas = []
-    horizontal = proporcion == "16:9"
     for escena in guion["escenas"]:
-        ruta = carpeta / f"escena_{escena['numero']:02d}.png"
-        rutas.append(ruta)
-        if ruta.exists():
+        existente = buscar_imagen(carpeta, f"escena_{escena['numero']:02d}")
+        if existente:
+            rutas.append(existente)
             print(f"   ✓ escena {escena['numero']} (ya existía)")
             continue
+        ruta = carpeta / f"escena_{escena['numero']:02d}.png"
+        rutas.append(ruta)
         cliente = cliente or crear_cliente(cfg)
         partes = []
-        nombres = escena["personajes"][:4]
-        for nombre in nombres:
+        for nombre in escena["personajes"][:4]:
             partes.append({"type": "text", "text": f"Reference image of the character {nombre}:"})
             partes.append(imagen_a_parte(fichas[nombre]))
-        consistencia = (
-            "Keep every character exactly as in their reference image (same face, hair, beard, clothes and colors). "
-            if nombres else ""
-        )
-        encuadre = "wide cinematic horizontal composition" if horizontal else (
-            "vertical composition for a phone screen, main subject centered, leave the bottom quarter calm for subtitles"
-        )
-        partes.append({
-            "type": "text",
-            "text": (
-                f"Create one scene of an animated short film. Scene: {escena['descripcion_visual']} "
-                f"{consistencia}Art style: {guion['estilo_visual']}. {encuadre}. "
-                "Highly detailed, cinematic lighting, no text, no letters, no watermark."
-            ),
-        })
+        partes.append({"type": "text", "text": prompt_escena(guion, escena, proporcion, con_referencias=True)})
         print(f"   … creando escena {escena['numero']}/{len(guion['escenas'])} ({proporcion})")
         _generar(cliente, cfg, partes, proporcion, ruta, f"la imagen de la escena {escena['numero']}")
     return rutas
+
+
+# ---------- modo manual (app de Gemini, gratis) ----------
+
+def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: Path,
+                           formatos: dict[str, str], destino: Path) -> None:
+    """Escribe un archivo con los prompts, en orden, y dónde guardar cada imagen.
+
+    formatos: {"vertical": "9:16", ...}
+    """
+    t = []
+    t.append(f"CÓMO CREAR LAS IMÁGENES DE «{guion['titulo']}» EN LA APP DE GEMINI (gratis)")
+    t.append("=" * 70)
+    t.append("1. Abre https://gemini.google.com (o la app de Gemini en el celular).")
+    t.append("2. Para cada imagen: copia el texto entre las líneas ---, pégalo en Gemini y envíalo.")
+    t.append("   Si te pide adjuntar una ficha, súbela con el botón + antes de enviar.")
+    t.append("3. Descarga la imagen y guárdala EXACTAMENTE en la carpeta y con el nombre que se indica")
+    t.append("   (puede ser .png o .jpg).")
+    t.append("4. Cuando tengas todas, vuelve a ejecutar el mismo comando y el programa arma el video.")
+    t.append("")
+    t.append("Consejos: si una imagen no te gusta, pide «otra versión» en el mismo chat. Si un personaje")
+    t.append("sale distinto, adjunta de nuevo su ficha y escribe «igual a la imagen adjunta».")
+    t.append("")
+
+    personajes = guion["personajes"]
+    if personajes:
+        t.append("PASO A: FICHAS DE PERSONAJES (hazlas primero; sirven para que salgan iguales en todas las escenas)")
+        t.append("-" * 70)
+        for p in personajes:
+            carpeta = carpeta_ficha(p, carpeta_proyecto / "personajes", carpeta_serie / "personajes")
+            nombre = nombre_archivo(p["nombre"])
+            hecha = buscar_imagen(carpeta, nombre)
+            estado = "✓ YA LA TIENES" if hecha else "FALTA"
+            t.append(f"[{estado}] Ficha de {p['nombre']}")
+            t.append(f"   Guardar como: {carpeta / (nombre + '.png')}")
+            if p.get("recurrente"):
+                t.append("   (Personaje fijo de la serie: esta ficha se usa en todos los episodios.)")
+            t.append("---")
+            t.append(prompt_ficha(guion, p) + " 16:9 aspect ratio.")
+            t.append("---")
+            t.append("")
+
+    for formato, proporcion in formatos.items():
+        carpeta = carpeta_proyecto / f"imagenes_{formato}"
+        t.append(f"PASO B: ESCENAS EN FORMATO {formato.upper()} ({proporcion})")
+        t.append("-" * 70)
+        for escena in guion["escenas"]:
+            nombre = f"escena_{escena['numero']:02d}"
+            estado = "✓ YA LA TIENES" if buscar_imagen(carpeta, nombre) else "FALTA"
+            t.append(f"[{estado}] Escena {escena['numero']}")
+            t.append(f"   Guardar como: {carpeta / (nombre + '.png')}")
+            if escena["personajes"]:
+                t.append(f"   Adjunta antes la ficha de: {', '.join(escena['personajes'])}")
+            dicho = " / ".join(f"{l['habla']}: {l['texto']}" for l in escena["lineas"])
+            t.append(f"   (En esta escena se escucha: {dicho})")
+            t.append("---")
+            t.append(prompt_escena(guion, escena, proporcion, con_referencias=bool(escena["personajes"])))
+            t.append("---")
+            t.append("")
+    destino.write_text("\n".join(t), encoding="utf-8")
+
+
+def imagenes_manuales(guion: dict, carpeta: Path) -> tuple[list[Path], list[str]]:
+    """Devuelve las imágenes encontradas y la lista de las que faltan."""
+    carpeta.mkdir(parents=True, exist_ok=True)
+    encontradas, faltan = [], []
+    for escena in guion["escenas"]:
+        nombre = f"escena_{escena['numero']:02d}"
+        ruta = buscar_imagen(carpeta, nombre)
+        if ruta:
+            encontradas.append(ruta)
+        else:
+            faltan.append(nombre)
+    return encontradas, faltan
+
+
+def preparar_carpetas_fichas(guion: dict, carpeta_proyecto: Path, carpeta_serie: Path) -> None:
+    for p in guion["personajes"]:
+        carpeta_ficha(p, carpeta_proyecto / "personajes", carpeta_serie / "personajes").mkdir(parents=True, exist_ok=True)

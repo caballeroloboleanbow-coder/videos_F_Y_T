@@ -70,7 +70,8 @@ Si los dos muestran un número de versión, ¡perfecto! (En Mac usa `python3` en
 
 1. Entra a <https://aistudio.google.com/apikey> con tu cuenta de Google.
 2. Presiona **Create API key** (Crear clave de API) y copia la clave (empieza con `AIza...`).
-3. **Activa la facturación**: las imágenes no tienen plan gratis. En AI Studio, entra a la sección de facturación (*Billing*) y vincula una tarjeta. Te recomiendo poner un **límite de gasto** mensual (por ejemplo, 10 dólares) para estar tranquilo.
+3. **¿Facturación?** Con la clave gratuita ya puedes hacer el guion y la voz (con límites diarios). Si usas el **modo mixto** (más abajo), no necesitas pagar nada.
+   Solo si quieres que el programa cree las imágenes solo, activa la facturación: en AI Studio, entra a la sección de facturación (*Billing*) y vincula una tarjeta. Te recomiendo poner un **límite de gasto** mensual (por ejemplo, 10 dólares).
 
 > 🔒 Tu clave es como una contraseña: no la compartas ni la subas a GitHub.
 
@@ -126,6 +127,29 @@ Cada vez que abras una terminal nueva, primero activa el entorno (dentro de la c
 ```
 (En Mac: `source .venv/bin/activate`)
 
+### 🆓 Modo mixto (sin pagar)
+
+El programa escribe el guion y pone la voz con tu clave gratuita, y **tú creas las imágenes gratis en la app de Gemini**. El programa te dice exactamente qué escribir y con qué nombre guardar cada imagen.
+
+**1.** Ejecuta con `--imagenes manual`:
+```
+python crear_video.py "David y Goliat" --imagenes manual
+```
+Para no escribirlo siempre, pon `MODO_IMAGENES=manual` en tu `.env`.
+
+**2.** El programa se detiene y te avisa qué falta. Abre el archivo `INSTRUCCIONES_IMAGENES.txt` que aparece en la carpeta del proyecto. Ahí tienes, en orden:
+- **Paso A, fichas de personajes:** un texto para pegar en <https://gemini.google.com> por cada personaje. Guarda cada imagen en la carpeta y con el nombre que dice (por ejemplo `personajes\david.png`).
+- **Paso B, escenas:** un texto por escena. Antes de enviarlo, **adjunta la ficha** de los personajes que salen (botón **+**), así se ven iguales. Guarda cada imagen como `escena_01.png`, `escena_02.png`… en la carpeta indicada. También sirven en `.jpg`.
+
+**3.** Vuelve a ejecutar el mismo comando. Si ya están todas las imágenes, el programa arma el video. Si falta alguna, te dice cuál (el archivo de instrucciones marca con ✓ las que ya tienes).
+
+**¿Y la voz?**
+- `--voz gemini` (lo normal): voz con IA usando tu clave gratuita.
+- `--voz manual`: **grabas tu propia voz**. El programa crea `GUION_PARA_GRABAR.txt` con lo que debes decir en cada escena. Graba cada escena con el celular y guarda los audios en la carpeta `voz_manual` como `escena_01.mp3`, `escena_02.m4a`, etc.
+- `--voz ninguna`: video sin voz, solo con subtítulos y música (agrega `--musica`).
+
+Si la voz de Gemini te da error con la clave gratuita (por ejemplo, por el límite diario), prueba otro día, usa `--voz manual`, o pon en el `.env` un modelo de voz que tenga nivel gratuito, como `MODELO_VOZ=gemini-3.1-flash-tts-preview`.
+
 ### Forma recomendada: en dos pasos
 
 **1. Crea solo el guion y revísalo**
@@ -165,6 +189,8 @@ Para ver todas las series que tienes: `python crear_video.py --listar-series`
 | Video horizontal para YouTube | `--formato horizontal` |
 | Los dos formatos | `--formato ambos` |
 | Otra serie | `--serie chinas` |
+| Hacer yo las imágenes gratis en la app de Gemini | `--imagenes manual` |
+| Grabar mi propia voz / sin voz | `--voz manual` / `--voz ninguna` |
 | Más o menos escenas | `--escenas 10` |
 | Video más largo (en segundos) | `--segundos 90` |
 | Música de fondo | `--musica musica\epica.mp3` |
@@ -186,7 +212,7 @@ python crear_video.py "Daniel en el foso de los leones" --escenas 10 --formato a
 - **¿No te gusta una frase de la voz?** Corrige la frase en `guion.json`. Luego, en la carpeta `voz`, borra `escena_03.wav`, `escena_03.json` y la carpeta `escena_03`, y ejecuta otra vez.
 - **"Falta la clave GEMINI_API_KEY"**: revisa que el archivo se llame exactamente `.env` y que la clave esté pegada sin espacios.
 - **"No encuentro FFmpeg"**: repite el paso 2 y cierra y abre la terminal.
-- **Error 429 o "RESOURCE_EXHAUSTED"**: llegaste al límite de uso o falta activar la facturación (paso 3).
+- **Error 429 o "RESOURCE_EXHAUSTED"**: llegaste al límite del nivel gratuito (espera unas horas o al día siguiente) o, si usas imágenes automáticas, falta activar la facturación (paso 3).
 
 ---
 
@@ -226,6 +252,7 @@ Precios aproximados de Google en diciembre de 2026, para un video de 1 minuto co
 | 10 imágenes en 2K (2 fichas + 8 escenas) | unos 1,00 USD |
 | Voz de Gemini | unos 0,05 USD |
 | **Total sin animación** | **alrededor de 1 USD** |
+| **Modo mixto** (`--imagenes manual`) | **0 USD** (dentro de los límites gratuitos) |
 | Cada escena animada con IA (unos 8 segundos) | unos 0,50 USD o más |
 | Formato extra (`--formato ambos`) | +0,80 USD (se dibujan las escenas de nuevo en el otro formato) |
 

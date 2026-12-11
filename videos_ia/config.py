@@ -35,6 +35,11 @@ class Config:
     modelo_voz: str = _env("MODELO_VOZ", "gemini-3.8-flash-tts")
     modelo_video: str = _env("MODELO_VIDEO", "gemini-omni-1.1-flash")
 
+    # Modo mixto (gratis): "manual" = tú creas las imágenes en la app de Gemini
+    modo_imagenes: str = _env("MODO_IMAGENES", "auto")
+    # Voz: "gemini", "manual" (tus grabaciones) o "ninguna"
+    modo_voz: str = _env("MODO_VOZ", "gemini")
+
     # Calidad de las imágenes: 1K, 2K o 4K
     tamano_imagen: str = _env("TAMANO_IMAGEN", "2K")
     # Resolución de los clips animados (Gemini Omni): 360p, 720p o 1080p

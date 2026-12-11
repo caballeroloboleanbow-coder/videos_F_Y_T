@@ -46,6 +46,10 @@ def leer_argumentos():
     p.add_argument("--animar", action="store_true", help="Anima TODAS las escenas con IA (cuesta más)")
     p.add_argument("--animar-escenas", type=str, default="", help="Anima solo algunas escenas, p. ej. 1,4,8")
     p.add_argument("--musica", type=Path, help="Archivo de música de fondo (mp3/wav), libre de derechos")
+    p.add_argument("--imagenes", choices=["auto", "manual"], default=Config().modo_imagenes,
+                   help="auto = Nano Banana por API (se paga); manual = tú las creas gratis en la app de Gemini")
+    p.add_argument("--voz", choices=["gemini", "manual", "ninguna"], default=Config().modo_voz,
+                   help="gemini = voz con IA; manual = tus grabaciones; ninguna = solo subtítulos")
     p.add_argument("--demo", action="store_true", help="Prueba gratis, sin API, para revisar la instalación")
     return p.parse_args()
 
@@ -90,13 +94,41 @@ def main() -> None:
                   "   Luego ejecuta el mismo comando sin --solo-guion para crear el video.")
             return
 
+    manual = args.imagenes == "manual" and not args.demo
+    pendientes = []
+    imagenes_por_formato = {}
+    if manual:
+        # Modo mixto: tú creas las imágenes en la app de Gemini; el programa te dice cuáles y dónde
+        from videos_ia.imagenes import escribir_instrucciones, imagenes_manuales, preparar_carpetas_fichas
+        instrucciones = proyecto / "INSTRUCCIONES_IMAGENES.txt"
+        preparar_carpetas_fichas(guion, proyecto, serie["carpeta"])
+        escribir_instrucciones(guion, proyecto, serie["carpeta"],
+                               {f: FORMATOS[f][2] for f in formatos}, instrucciones)
+        for formato in formatos:
+            encontradas, faltan = imagenes_manuales(guion, proyecto / f"imagenes_{formato}")
+            imagenes_por_formato[formato] = encontradas
+            if faltan:
+                pendientes.append(
+                    f"🖼️  Faltan {len(faltan)} imágenes {formato} ({', '.join(faltan)}).\n"
+                    f"   Abre este archivo y sigue los pasos: {instrucciones}"
+                )
+
     # 2. Voces (sirven para todos los formatos)
     from videos_ia.voz import crear_voces
-    print("2) Voces…")
-    audios = crear_voces(cfg, serie, guion, proyecto / "voz", demo=args.demo)
+    print(f"2) Voces ({args.voz})…")
+    try:
+        audios = crear_voces(cfg, serie, guion, proyecto / "voz", demo=args.demo, modo=args.voz)
+    except SystemExit as aviso:  # faltan grabaciones propias
+        pendientes.append(str(aviso).strip())
+
+    if pendientes:
+        print("\n⏸️  Casi listo. Antes de armar el video falta esto:\n")
+        print("\n\n".join(pendientes))
+        print("\nCuando lo tengas, vuelve a ejecutar exactamente el mismo comando.")
+        return
 
     fichas = {}
-    if not args.demo and guion["personajes"]:
+    if not args.demo and not manual and guion["personajes"]:
         from videos_ia.imagenes import crear_fichas_personajes
         print("3) Fichas de personajes (para que se vean iguales en todas las escenas)…")
         fichas = crear_fichas_personajes(cfg, guion, proyecto / "personajes", serie["carpeta"] / "personajes")
@@ -108,7 +140,10 @@ def main() -> None:
     for formato in formatos:
         ancho, alto, proporcion = FORMATOS[formato]
         print(f"4) Imágenes {formato} ({proporcion})…")
-        if args.demo:
+        if manual:
+            imagenes = imagenes_por_formato[formato]
+            print(f"   ✓ uso tus {len(imagenes)} imágenes")
+        elif args.demo:
             imagenes = demo.crear_imagenes(guion, proyecto / f"imagenes_{formato}", ancho, alto)
         else:
             from videos_ia.imagenes import crear_imagenes_escenas
