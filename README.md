@@ -40,6 +40,31 @@ Puedes hacer todo desde el navegador de la tableta: GitHub ejecuta el programa e
 5. En *Secret* pega tu clave (la que empieza con `AIza...`, ver el paso 3 de la instalación).
 6. Presiona **Add secret**. ¡Listo!
 
+### 🎨 Imágenes automáticas con Google Colab (incluido en tu plan Google AI Pro)
+
+En vez de crear las imágenes una por una en la app de Gemini, Colab puede dibujarlas **todas solas** con el modelo abierto **FLUX.2 [klein] 4B** (licencia Apache 2.0: puedes usarlas en videos monetizados) y subirlas a GitHub. Hasta puede armar el video al terminar.
+
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/caballeroloboleanbow-coder/videos_F_Y_T/blob/main/colab/crear_imagenes.ipynb)
+
+**Preparación (solo una vez): crear tu token de GitHub** (es como una contraseña que solo sirve para este repositorio)
+1. Abre <https://github.com/settings/personal-access-tokens/new> (sitio de escritorio).
+2. *Token name*: `colab`. *Expiration*: 90 días (o lo que prefieras).
+3. *Repository access*: **Only select repositories** → elige `videos_F_Y_T`.
+4. *Permissions* → *Repository permissions*: **Contents** → *Read and write*, y **Actions** → *Read and write*.
+5. Presiona **Generate token** y copia el token (empieza con `github_pat_`). Solo se muestra una vez.
+6. En Colab, toca la **🔑 llave** del menú izquierdo → **Agregar nuevo secreto** → nombre `GITHUB_TOKEN`, valor: tu token → activa **Acceso al cuaderno**.
+
+**Cada capítulo:**
+1. Ejecuta **1) Crear guion** en GitHub (como siempre).
+2. Abre el cuaderno con el botón **Abrir en Colab** de arriba.
+3. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU** (L4 o A100 si aparecen; si no, T4).
+4. Escribe la serie y el capítulo (igual que en el paso 1) y presiona **Entorno de ejecución → Ejecutar todo**.
+5. La primera vez tarda unos 10 minutos (descarga el modelo); después, menos de un minuto por imagen. Al final verás las imágenes y el enlace al video.
+
+¿No te gustó alguna imagen? Borra ese archivo en GitHub y vuelve a ejecutar el cuaderno (solo se rehace esa), o cambia la *semilla* y marca *rehacer escenas* para obtener otra versión de todas.
+
+> Si Colab dice que el modelo necesita permiso (error 401), crea una cuenta gratis en <https://huggingface.co>, acepta las condiciones del modelo FLUX.2-klein-4B y guarda tu token de Hugging Face como secreto `HF_TOKEN` en Colab.
+
 ### Crear un episodio
 
 **Paso 1: el guion**
@@ -344,6 +369,7 @@ videos_ia/
   subtitulos.py           ← subtítulos sincronizados
   demo.py                 ← la prueba gratis sin IA
 pruebas/simulacion.py     ← prueba completa con Gemini simulado (no gasta)
+colab/crear_imagenes.ipynb ← cuaderno de Colab que dibuja las imágenes con FLUX.2 klein
 .github/workflows/        ← las acciones para usarlo desde la tableta
 entradas/                 ← episodios hechos con GitHub Actions (guion, tus imágenes y clips)
 ```

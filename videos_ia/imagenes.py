@@ -7,6 +7,7 @@ Dos maneras:
 """
 
 import re
+import unicodedata
 from pathlib import Path
 
 from .config import Config, mostrar
@@ -17,13 +18,15 @@ EXT_VIDEO = (".mp4", ".mov", ".webm", ".m4v")
 
 
 def nombre_archivo(texto: str) -> str:
-    limpio = "".join(c if c.isalnum() else "_" for c in texto.lower())
+    """«Limón» → «limon» (sin tildes, fácil de escribir en la tableta)."""
+    sin_tildes = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    limpio = "".join(c if c.isalnum() else "_" for c in sin_tildes.lower())
     return limpio.strip("_") or "personaje"
 
 
 def coincide(nombre_archivo_sin_ext: str, buscado: str) -> bool:
     """«escena_01» también acepta «1», «01», «escena1», «Escena 1»… (fácil de renombrar en la tableta)."""
-    a, b = nombre_archivo_sin_ext.lower().strip(), buscado.lower()
+    a, b = nombre_archivo(nombre_archivo_sin_ext.strip()), nombre_archivo(buscado)
     if a == b:
         return True
     num_buscado = re.fullmatch(r"escena_(\d+)", b)

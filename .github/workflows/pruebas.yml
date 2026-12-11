@@ -28,6 +28,9 @@ jobs:
       - name: Demo sin IA (los dos formatos)
         run: python crear_video.py --demo --formato ambos
 
+      - name: Cuaderno de Colab (con modelo simulado)
+        run: python pruebas/prueba_colab.py
+
       - name: Voces de Piper en español
         run: |
           python - <<'PY'
