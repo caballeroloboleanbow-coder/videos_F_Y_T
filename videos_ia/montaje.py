@@ -33,6 +33,16 @@ def duracion(ruta: Path) -> float:
     return float(salida.stdout.strip())
 
 
+def tiene_audio(ruta: Path) -> bool:
+    """True si el clip trae sonido propio (por ejemplo, diálogos hechos en Flow/Veo)."""
+    salida = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+         "-of", "csv=p=0", str(ruta)],
+        capture_output=True, text=True,
+    )
+    return bool(salida.stdout.strip())
+
+
 def _movimiento(tipo: str, cuadros: int) -> str:
     n = max(cuadros - 1, 1)
     centro_x, centro_y = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
@@ -49,20 +59,29 @@ def montar_escena(imagen: Path, audio: Path, clip: Path | None, movimiento: str,
                   ancho: int, alto: int, carpeta: Path, numero: int) -> tuple[Path, list, float]:
     carpeta.mkdir(parents=True, exist_ok=True)
     voz = duracion(audio)
-    total = voz + PAUSA_FINAL
+    # Si el clip trae su propio sonido (voces de Flow), se respeta ese audio y no se pone la voz encima.
+    audio_del_clip = bool(clip) and tiene_audio(clip)
+    if audio_del_clip:
+        largo = duracion(clip)
+        escala = largo / voz if voz > 0 else 1.0  # los subtítulos se estiran o encogen al largo del clip
+    else:
+        largo, escala = voz, 1.0
+    total = largo + PAUSA_FINAL
     cuadros = int(round(total * FPS))
 
     lineas = []
     for marca in json.loads(audio.with_suffix(".json").read_text(encoding="utf-8")):
-        for a, b, t in subtitulos.tiempos(marca["texto"], marca["fin"] - marca["inicio"], vertical=alto > ancho):
-            lineas.append((a + marca["inicio"], b + marca["inicio"], t))
+        inicio, fin = marca["inicio"] * escala, marca["fin"] * escala
+        for a, b, t in subtitulos.tiempos(marca["texto"], fin - inicio, vertical=alto > ancho):
+            lineas.append((a + inicio, b + inicio, t))
     nombre_ass = f"escena_{numero:02d}.ass"
     subtitulos.escribir_ass(lineas, ancho, alto, carpeta / nombre_ass)
 
     cubrir = f"scale={ancho}:{alto}:force_original_aspect_ratio=increase,crop={ancho}:{alto}"
     if clip:
-        entrada = ["-stream_loop", "-1", "-i", str(clip.resolve())]
-        video = f"[0:v]{cubrir},fps={FPS},setsar=1"
+        # si el clip es más corto que la voz, se queda quieto en su último cuadro (no se repite)
+        entrada = ["-i", str(clip.resolve())]
+        video = f"[0:v]{cubrir},fps={FPS},setsar=1,tpad=stop_mode=clone:stop_duration={total:.3f}"
     else:
         entrada = ["-i", str(imagen.resolve())]
         grande = f"scale={ancho * 2}:{alto * 2}:force_original_aspect_ratio=increase,crop={ancho * 2}:{alto * 2}"
@@ -72,7 +91,7 @@ def montar_escena(imagen: Path, audio: Path, clip: Path | None, movimiento: str,
         f",ass={nombre_ass},format=yuv420p[v]"
     )
     sonido = (
-        f"[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{total:.3f},"
+        f"[{0 if audio_del_clip else 1}:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{total:.3f},"
         f"afade=t=out:st={total - FUNDIDO:.3f}:d={FUNDIDO}[a]"
     )
     salida = carpeta / f"escena_{numero:02d}.mp4"
@@ -83,6 +102,8 @@ def montar_escena(imagen: Path, audio: Path, clip: Path | None, movimiento: str,
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", salida.name],
         cwd=carpeta,
     )
+    if audio_del_clip:
+        print(f"     (escena {numero}: uso el sonido original del clip)")
     return salida, lineas, total
 
 

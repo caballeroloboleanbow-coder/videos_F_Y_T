@@ -40,6 +40,53 @@ Puedes hacer todo desde el navegador de la tableta: GitHub ejecuta el programa e
 5. En *Secret* pega tu clave (la que empieza con `AIza...`, ver el paso 3 de la instalación).
 6. Presiona **Add secret**. ¡Listo!
 
+### 🎨 Imágenes automáticas con Google Colab (incluido en tu plan Google AI Pro)
+
+En vez de crear las imágenes una por una en la app de Gemini, Colab puede dibujarlas **todas solas** con el modelo abierto **FLUX.2 [klein] 4B** (licencia Apache 2.0: puedes usarlas en videos monetizados) y subirlas a GitHub. Hasta puede armar el video al terminar.
+
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/caballeroloboleanbow-coder/videos_F_Y_T/blob/main/colab/crear_imagenes.ipynb)
+
+**Preparación (solo una vez): crear tu token de GitHub** (es como una contraseña que solo sirve para este repositorio)
+1. Abre <https://github.com/settings/personal-access-tokens/new> (sitio de escritorio).
+2. *Token name*: `colab`. *Expiration*: 90 días (o lo que prefieras).
+3. *Repository access*: **Only select repositories** → elige `videos_F_Y_T`.
+4. *Permissions* → *Repository permissions*: **Contents** → *Read and write*, y **Actions** → *Read and write*.
+5. Presiona **Generate token** y copia el token (empieza con `github_pat_`). Solo se muestra una vez.
+6. En Colab, toca la **🔑 llave** del menú izquierdo → **Agregar nuevo secreto** → nombre `GITHUB_TOKEN`, valor: tu token → activa **Acceso al cuaderno**.
+
+**Cada capítulo:**
+1. Ejecuta **1) Crear guion** en GitHub (como siempre).
+2. Abre el cuaderno con el botón **Abrir en Colab** de arriba.
+3. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU** (L4 o A100 si aparecen; si no, T4).
+4. Escribe la serie y el capítulo (igual que en el paso 1) y presiona **Entorno de ejecución → Ejecutar todo**.
+5. La primera vez tarda unos 10 minutos (descarga el modelo); después, menos de un minuto por imagen. Al final verás las imágenes y el enlace al video.
+
+**Flow en lote con una extensión de Chrome (en PC):** cada episodio trae la carpeta `flow_lotes/` con tres archivos listos para pegar o importar en extensiones como *Auto Flow* o *Veo Automation*: `1_fichas_personajes.txt`, `2_imagenes_vertical.txt` (una imagen por escena) y `3_videos_vertical.txt` (un clip por escena, con los diálogos en español). Cada archivo tiene un prompt por línea, en orden, con una línea en blanco entre prompts. Cada prompt repite la descripción de los personajes para que salgan iguales. Sube las descargas a `imagenes_vertical` o `clips_vertical`. Si subes justo tantas como escenas faltan, el programa las reparte en orden de nombre, aunque no las renombres. Si subes solo algunas, renómbralas con su número de escena. Las extensiones de Chrome no funcionan en la tableta; se necesita una computadora.
+
+**Combinar Colab + Gemini + Flow (recomendado):**
+- **¿No te gustó una imagen de Colab?** Dos opciones: escribe su número en *escenas a rehacer* (por ejemplo `3,5`) y vuelve a ejecutar el cuaderno (cambia la *semilla* para otra versión), o hazla tú en Gemini y súbela con el mismo número (`3.png`). Las imágenes que subes tú **nunca** se sobrescriben.
+- **Escenas animadas:** en `INSTRUCCIONES_IMAGENES.txt`, la sección ⭐ te dice qué 2 o 3 escenas conviene animar en Flow y trae el texto de movimiento listo para pegar. Sube cada clip a `clips_vertical` con el número de la escena. El texto ya trae los diálogos exactos en español, con quién habla y con qué emoción, para que Flow los diga con voz natural. Si el clip trae sonido, el programa usa **el sonido del clip** en esa escena y no le pone la voz de Piper encima; los subtítulos salen del guion. Si el clip es mudo (por ejemplo, de Kling), se usa la voz de Piper, y si el clip es más corto que la voz se queda quieto en su último cuadro.
+- Después ejecuta **2) Armar video** otra vez para tener la versión final.
+
+> Si Colab dice que el modelo necesita permiso (error 401), crea una cuenta gratis en <https://huggingface.co>, acepta las condiciones del modelo FLUX.2-klein-4B y guarda tu token de Hugging Face como secreto `HF_TOKEN` en Colab.
+
+### 🤖 Imágenes 100% automáticas con Kaggle (gratis, sin abrir nada)
+
+GitHub no tiene tarjeta gráfica, así que manda a dibujar las imágenes a **Kaggle** (de Google), que da **30 horas de GPU gratis por semana**. Un capítulo usa unos 15 a 30 minutos. Usa el mismo modelo que Colab (FLUX.2 klein, uso comercial permitido) y respeta las imágenes y clips que subas tú.
+
+**Preparación (solo una vez, unos 5 minutos):**
+1. Crea una cuenta en <https://www.kaggle.com> (puedes entrar con tu cuenta de Google).
+2. **Verifica tu celular:** en Kaggle, toca tu foto → **Settings** → **Phone verification**. Sin esto Kaggle no presta la GPU.
+3. En la misma página **Settings**, sección **API**, presiona **Generate New Token** y copia el token.
+4. En GitHub, crea dos secretos (como hiciste con `GEMINI_API_KEY`, en *Settings → Secrets and variables → Actions → New repository secret*):
+   - `KAGGLE_USERNAME`: tu nombre de usuario de Kaggle (aparece en la dirección de tu perfil: kaggle.com/**tu-usuario**).
+   - `KAGGLE_API_TOKEN`: el token que copiaste.
+
+**Cada capítulo:**
+1. **1) Crear guion** (como siempre).
+2. **3) Imágenes automáticas (Kaggle) + video** con la misma historia y serie. Espera unos 30 minutos y listo: imágenes y video. El enlace de descarga aparece al final de la ejecución, igual que en «2) Armar video».
+3. ¿Alguna imagen no te gustó? Hazla en Gemini y súbela con su número, o ejecuta otra vez la acción 3 escribiendo esos números en *escenas a rehacer* (por ejemplo `3,5`). ¿Animaste escenas en Flow? Súbelas a `clips_vertical` y ejecuta **2) Armar video**.
+
 ### Crear un episodio
 
 **Paso 1: el guion**
@@ -344,6 +391,8 @@ videos_ia/
   subtitulos.py           ← subtítulos sincronizados
   demo.py                 ← la prueba gratis sin IA
 pruebas/simulacion.py     ← prueba completa con Gemini simulado (no gasta)
+colab/crear_imagenes.ipynb ← cuaderno de Colab que dibuja las imágenes con FLUX.2 klein
+kaggle/kernel_plantilla.py ← lo que corre en Kaggle (lo envía la acción 3)
 .github/workflows/        ← las acciones para usarlo desde la tableta
 entradas/                 ← episodios hechos con GitHub Actions (guion, tus imágenes y clips)
 ```

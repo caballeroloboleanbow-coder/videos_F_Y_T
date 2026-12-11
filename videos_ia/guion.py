@@ -54,6 +54,11 @@ def esquema(serie: dict) -> dict:
                             "type": "string",
                             "description": "Qué se ve, en inglés: lugar, acción, encuadre, luz, emoción. Sin texto en la imagen",
                         },
+                        "encuadre": {"type": "string", "description": "En inglés: tipo de plano (close-up, medium shot, wide, low angle, over-the-shoulder…), lente (p. ej. 35mm, 85mm) y profundidad de campo"},
+                        "iluminacion": {"type": "string", "description": "En inglés: fuente de luz, hora del día, colores y ambiente de la luz"},
+                        "ambiente": {"type": "string", "description": "En inglés: lugar y utilería concreta (objetos, fondo) y texturas (gotas, brillo, mármol…)"},
+                        "actuacion": {"type": "string", "description": "En inglés: pose, gesto y expresión de la cara de cada personaje visible"},
+                        "sonido": {"type": "string", "description": "En inglés: efectos de sonido ambiente para el clip (sin música)"},
                         "personajes": {"type": "array", "items": {"type": "string"}, "description": "Personajes que se ven en la escena"},
                         "movimiento_camara": {"type": "string", "description": "acercar, alejar, izquierda o derecha"},
                         "animacion": {
@@ -61,7 +66,8 @@ def esquema(serie: dict) -> dict:
                             "description": "En inglés: cómo se moverían los personajes y la cámara si se anima la escena (5-8 s)",
                         },
                     },
-                    "required": ["lineas", "descripcion_visual", "personajes", "movimiento_camara", "animacion"],
+                    "required": ["lineas", "descripcion_visual", "encuadre", "iluminacion", "ambiente", "actuacion",
+                                 "sonido", "personajes", "movimiento_camara", "animacion"],
                 },
             },
             "descripcion_redes": {"type": "string", "description": "Descripción corta para TikTok/YouTube en español"},
@@ -82,12 +88,15 @@ def armar_prompt(serie: dict, historia: str, escenas: int, segundos: int) -> str
         f'- La última escena termina con esta invitación (dicha a tu manera): "{serie["cierre"]}"',
         "- Las descripciones visuales e indicaciones de animación van en inglés. Nada de texto ni letras dentro de las imágenes.",
         "- En cada escena, 'personajes' solo puede tener nombres de la lista de personajes.",
+        "- Cada escena se describe como para un director de cine, con mucho detalle concreto: encuadre y lente,"
+        " iluminación y hora, lugar y objetos, texturas, pose y expresión de cada personaje, y sonido ambiente.",
     ]
     if serie["modo"] == "narrador":
         partes.append('- Todo lo cuenta un narrador: cada línea tiene habla = "Narrador". 1 a 3 frases por escena.')
     else:
         partes.append('- La historia se cuenta con diálogos: habla = nombre exacto del personaje (o "Narrador" para breves introducciones).')
-        partes.append("- Cada línea de diálogo es corta (máximo 20 palabras) y tiene una emoción clara.")
+        partes.append("- Cada línea de diálogo es corta (máximo 12 palabras) y tiene una emoción clara. Máximo 2 líneas"
+                      " por escena: cada escena debe caber en un clip de video de 8 segundos.")
     if serie["personajes_recurrentes"]:
         partes.append("\nPersonajes fijos de la serie (usa estos nombres exactos; puedes agregar personajes nuevos si la historia lo pide):")
         for p in serie["personajes_recurrentes"]:

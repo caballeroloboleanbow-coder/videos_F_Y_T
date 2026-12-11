@@ -1,0 +1,165 @@
+name: "3) Imágenes automáticas (Kaggle) + video"
+
+on:
+  workflow_dispatch:
+    inputs:
+      historia:
+        description: "La misma historia que pusiste en «1) Crear guion»"
+        required: true
+      serie:
+        description: "La misma serie del paso 1"
+        required: true
+        default: "biblicas"
+      formato:
+        description: "Formato"
+        type: choice
+        options: [vertical, horizontal, ambos]
+        default: vertical
+      escenas_a_rehacer:
+        description: "¿Rehacer escenas que no te gustaron? Números (ej.: 3,5) o «todas». Vacío = solo las que faltan. Las que subiste tú nunca se tocan."
+        required: false
+        default: ""
+      semilla:
+        description: "Número para obtener otras versiones de las imágenes"
+        required: false
+        default: "1234"
+      armar_video:
+        description: "¿Armar el video al terminar?"
+        type: boolean
+        default: true
+      voz:
+        description: "Voz del video"
+        type: choice
+        options: [piper, manual, ninguna, gemini]
+        default: piper
+
+permissions:
+  contents: write
+
+jobs:
+  imagenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    concurrency:
+      group: repo-escritura
+      cancel-in-progress: false
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      HISTORIA: ${{ inputs.historia }}
+      SERIE: ${{ inputs.serie }}
+      FORMATO: ${{ inputs.formato }}
+      REHACER: ${{ inputs.escenas_a_rehacer }}
+      SEMILLA: ${{ inputs.semilla }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Revisar las claves de Kaggle
+        run: |
+          if [ -z "$KAGGLE_KEY" ]; then unset KAGGLE_KEY; fi
+          if [ -z "$KAGGLE_USERNAME" ] || { [ -z "$KAGGLE_API_TOKEN" ] && [ -z "${KAGGLE_KEY:-}" ]; }; then
+            echo "::error::Faltan los secretos KAGGLE_USERNAME y/o KAGGLE_API_TOKEN. Mira la sección 'Imágenes automáticas con Kaggle' del README."
+            exit 1
+          fi
+          # Ocultar las claves también en minúsculas (Kaggle a veces las repite así en sus mensajes)
+          for V in "$KAGGLE_USERNAME" "$KAGGLE_API_TOKEN" "${KAGGLE_KEY:-}"; do
+            [ -n "$V" ] && echo "::add-mask::$(echo "$V" | tr 'A-Z' 'a-z')"
+          done
+          if ! echo "$KAGGLE_USERNAME" | grep -Eq '^[A-Za-z0-9-]{1,40}$' || echo "$KAGGLE_USERNAME" | grep -qi '^kgat_'; then
+            echo "::error::El secreto KAGGLE_USERNAME no parece un nombre de usuario (¿pegaste ahí el token?). Debe ser tu usuario de Kaggle, el que sale en kaggle.com/TU-USUARIO. El token va en KAGGLE_API_TOKEN."
+            exit 1
+          fi
+          pip install -q kaggle six python-dotenv
+          python -c "
+          import os, sys
+          sys.path.insert(0, '.')
+          from colab.generar_imagenes import encontrar_capitulo
+          from pathlib import Path
+          encontrar_capitulo(os.environ['SERIE'], os.environ['HISTORIA'], Path('entradas'))
+          print('✓ guion encontrado')"
+
+      - name: Enviar el trabajo a Kaggle (GPU gratis)
+        run: |
+          mkdir -p /tmp/kernel
+          python - <<'PY'
+          import json, os
+          formato = os.environ["FORMATO"]
+          parametros = {
+              "repositorio": os.environ["GITHUB_REPOSITORY"],
+              "rama": os.environ["GITHUB_REF_NAME"],
+              "serie": os.environ["SERIE"],
+              "capitulo": os.environ["HISTORIA"],
+              "formatos": ["vertical", "horizontal"] if formato == "ambos" else [formato],
+              "rehacer_escenas": os.environ.get("REHACER", ""),
+              "semilla": os.environ.get("SEMILLA") or "1234",
+          }
+          plantilla = open("kaggle/kernel_plantilla.py", encoding="utf-8").read()
+          codigo = plantilla.replace("PARAMETROS = {}", "PARAMETROS = " + json.dumps(parametros, ensure_ascii=False), 1)
+          open("/tmp/kernel/generar.py", "w", encoding="utf-8").write(codigo)
+          json.dump({
+              "id": os.environ["KAGGLE_USERNAME"] + "/videos-imagenes-automaticas",
+              "title": "videos imagenes automaticas",
+              "code_file": "generar.py",
+              "language": "python",
+              "kernel_type": "script",
+              "is_private": "true",
+              "enable_gpu": "true",
+              "enable_tpu": "false",
+              "enable_internet": "true",
+              "dataset_sources": [], "competition_sources": [], "kernel_sources": [], "model_sources": [],
+          }, open("/tmp/kernel/kernel-metadata.json", "w"), indent=1)
+          PY
+          kaggle kernels push -p /tmp/kernel --accelerator NvidiaTeslaT4 2>&1 | tee /tmp/push.txt
+          if grep -qi "error\|denied\|invalid\|unauthorized" /tmp/push.txt; then
+            echo "::error::Kaggle no aceptó el trabajo. Revisa que KAGGLE_USERNAME sea tu usuario, que KAGGLE_API_TOKEN sea un token vigente y que tu celular esté verificado en Kaggle."
+            exit 1
+          fi
+
+      - name: Esperar a que Kaggle termine (unos 15-30 minutos)
+        run: |
+          KERNEL="$KAGGLE_USERNAME/videos-imagenes-automaticas"
+          sleep 60
+          for i in $(seq 1 130); do
+            ESTADO=$(kaggle kernels status "$KERNEL" 2>&1 | tr 'A-Z' 'a-z')
+            echo "$(date +%H:%M) $ESTADO"
+            case "$ESTADO" in
+              *complete*) exit 0 ;;
+              *denied*|*"cannot access"*|*"not found"*|*unauthorized*|*401*|*403*|*404*)
+                echo "::error::Kaggle no deja ver el trabajo: revisa que KAGGLE_USERNAME sea tu usuario de Kaggle (no el token)."
+                exit 1 ;;
+              *error*|*cancel*|*fail*)
+                echo "::error::Kaggle no pudo terminar. Mira el registro en https://www.kaggle.com/code/$KERNEL"
+                exit 1 ;;
+            esac
+            sleep 60
+          done
+          echo "::error::Kaggle tardó demasiado."; exit 1
+
+      - name: Traer las imágenes y guardarlas
+        run: |
+          kaggle kernels output "$KAGGLE_USERNAME/videos-imagenes-automaticas" -p /tmp/salida_kaggle -o -q
+          tail -n 5 /tmp/salida_kaggle/*.log 2>/dev/null || true
+          if [ -d /tmp/salida_kaggle/resultado ]; then cp -r /tmp/salida_kaggle/resultado/. . ; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add entradas series
+          git commit -q -m "Imágenes (Kaggle): $HISTORIA ($SERIE)" || echo "No había imágenes nuevas"
+          git pull -q --rebase && git push -q
+          echo "## 🎨 Imágenes listas" >> "$GITHUB_STEP_SUMMARY"
+          git show --stat --oneline HEAD | head -30 >> "$GITHUB_STEP_SUMMARY" || true
+
+  video:
+    needs: imagenes
+    if: ${{ inputs.armar_video }}
+    uses: ./.github/workflows/2-armar-video.yml
+    with:
+      historia: ${{ inputs.historia }}
+      serie: ${{ inputs.serie }}
+      formato: ${{ inputs.formato }}
+      voz: ${{ inputs.voz }}
+    secrets: inherit
