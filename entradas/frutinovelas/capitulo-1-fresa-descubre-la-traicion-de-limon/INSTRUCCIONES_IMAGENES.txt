@@ -1,0 +1,121 @@
+CÓMO CREAR LAS IMÁGENES DE «¡Traición en el Frutero! Fresa desenmascara a Limón» EN LA APP DE GEMINI (gratis)
+======================================================================
+1. Abre https://gemini.google.com (o la app de Gemini en el celular).
+2. Para cada imagen: copia el texto entre las líneas ---, pégalo en Gemini y envíalo.
+   Si te pide adjuntar una ficha, súbela con el botón + antes de enviar.
+3. Descarga la imagen y guárdala en la carpeta que se indica. Para las escenas basta con
+   llamarlas 1, 2, 3... (o escena_01, escena_02...). Pueden ser .png, .jpg o .webp.
+4. Cuando tengas todas, vuelve a ejecutar el mismo comando y el programa arma el video.
+
+¿Quieres escenas animadas? En vez de (o además de) la imagen, puedes subir un clip de video
+hecho en Flow, Veo, Kling u otra app. Crea primero la imagen, anímala en esa app con el texto
+de «Movimiento» de cada escena y guarda el clip en la carpeta clips_... como escena_01.mp4.
+Si una escena tiene clip, se usa el clip; si no, la imagen con movimiento suave.
+
+Consejos: si una imagen no te gusta, pide «otra versión» en el mismo chat. Si un personaje
+sale distinto, adjunta de nuevo su ficha y escribe «igual a la imagen adjunta».
+
+PASO A: FICHAS DE PERSONAJES (hazlas primero; sirven para que salgan iguales en todas las escenas)
+----------------------------------------------------------------------
+[FALTA] Ficha de Fresa
+   Guardar como: series/frutinovelas/personajes/fresa.png
+   (Personaje fijo de la serie: esta ficha se usa en todos los episodios.)
+---
+Character reference sheet of the character Fresa. a bright red ripe strawberry heroine with big sparkling green-brown eyes, long dark eyelashes, a tiny gold necklace and a green leafy crown like a hairstyle. Full body, front view and three-quarter view side by side, neutral expression, plain light background, no text, no labels. Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. 16:9 aspect ratio.
+---
+
+[FALTA] Ficha de Plátano
+   Guardar como: series/frutinovelas/personajes/plátano.png
+   (Personaje fijo de la serie: esta ficha se usa en todos los episodios.)
+---
+Character reference sheet of the character Plátano. a tall elegant yellow banana gentleman with a confident smile, thick eyebrows, a small black bow tie and a slight brown freckle spot on his cheek. Full body, front view and three-quarter view side by side, neutral expression, plain light background, no text, no labels. Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. 16:9 aspect ratio.
+---
+
+[FALTA] Ficha de Limón
+   Guardar como: series/frutinovelas/personajes/limón.png
+   (Personaje fijo de la serie: esta ficha se usa en todos los episodios.)
+---
+Character reference sheet of the character Limón. a glossy bright yellow lemon villainess with narrow sly eyes, purple eyeshadow, red lipstick and a tiny pearl earring. Full body, front view and three-quarter view side by side, neutral expression, plain light background, no text, no labels. Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. 16:9 aspect ratio.
+---
+
+PASO B: ESCENAS EN FORMATO VERTICAL (9:16)
+----------------------------------------------------------------------
+[FALTA] Escena 1
+   Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_01.png
+   (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_01.mp4)
+   Adjunta antes la ficha de: Fresa, Plátano, Limón
+   (En esta escena se escucha: Narrador: ¡El dulce amor puede pudrirse en un solo segundo! / Fresa: ¡¿Plátano?! ¡¿Qué hace tu cáscara pegada a Limón?!)
+---
+Create one scene of an animated short film. Scene: Kitchen fruit bowl on marble counter bathed in dramatic cinematic afternoon light. Fresa enters abruptly, gasping in horror. Keep every character exactly as in their reference image (same face, hair, clothes and colors). Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. Vertical 9:16 aspect ratio for a phone screen, main subject centered, leave the bottom quarter calm for subtitles. Highly detailed, cinematic lighting, no text, no letters, no watermark.
+---
+   Movimiento (para animarla en Flow/Kling): Fresa enters quickly from the left, trembling in shock as Plátano quickly jumps away from Limón.
+
+[FALTA] Escena 2
+   Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_02.png
+   (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_02.mp4)
+   Adjunta antes la ficha de: Plátano
+   (En esta escena se escucha: Plátano: ¡Fresa, mi almíbar! No es lo que parece, ¡ella me estaba quitando una peca!)
+---
+Create one scene of an animated short film. Scene: Close-up on Plátano looking guilty and sweating droplets, adjusting his black bow tie nervously. Keep every character exactly as in their reference image (same face, hair, clothes and colors). Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. Vertical 9:16 aspect ratio for a phone screen, main subject centered, leave the bottom quarter calm for subtitles. Highly detailed, cinematic lighting, no text, no letters, no watermark.
+---
+   Movimiento (para animarla en Flow/Kling): Plátano nervously adjusts his bow tie with his eyes darting frantically side to side.
+
+[FALTA] Escena 3
+   Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_03.png
+   (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_03.mp4)
+   Adjunta antes la ficha de: Limón
+   (En esta escena se escucha: Limón: Por favor, bobita. Un caballero de su calibre prefiere la acidez de una mujer de verdad.)
+---
+Create one scene of an animated short film. Scene: Medium close-up of Limón grinning maliciously, fluttering her purple-shadowed eyes with pure arrogance. Keep every character exactly as in their reference image (same face, hair, clothes and colors). Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. Vertical 9:16 aspect ratio for a phone screen, main subject centered, leave the bottom quarter calm for subtitles. Highly detailed, cinematic lighting, no text, no letters, no watermark.
+---
+   Movimiento (para animarla en Flow/Kling): Limón tilts her head smoothly, flashing a venomous grin and touching her tiny pearl earring.
+
+[FALTA] Escena 4
+   Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_04.png
+   (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_04.mp4)
+   Adjunta antes la ficha de: Fresa
+   (En esta escena se escucha: Fresa: ¡Eras mi mejor amiga! ¡Compartimos el mismo cajón de refrigerador durante semanas!)
+---
+Create one scene of an animated short film. Scene: Dramatic close-up of Fresa clutching her tiny gold necklace with glistening juice tears falling down her cheeks. Keep every character exactly as in their reference image (same face, hair, clothes and colors). Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. Vertical 9:16 aspect ratio for a phone screen, main subject centered, leave the bottom quarter calm for subtitles. Highly detailed, cinematic lighting, no text, no letters, no watermark.
+---
+   Movimiento (para animarla en Flow/Kling): Tears of red juice roll down Fresa's cheeks as she shudders with intense heartbreak.
+
+[FALTA] Escena 5
+   Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_05.png
+   (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_05.mp4)
+   Adjunta antes la ficha de: Limón, Plátano
+   (En esta escena se escucha: Limón: Solo te usé para acercarme a él. ¡Ahora este frutero de cristal nos pertenece!)
+---
+Create one scene of an animated short film. Scene: Two-shot of Limón stepping forward dominant, while Plátano shrinks into the background looking timid. Keep every character exactly as in their reference image (same face, hair, clothes and colors). Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. Vertical 9:16 aspect ratio for a phone screen, main subject centered, leave the bottom quarter calm for subtitles. Highly detailed, cinematic lighting, no text, no letters, no watermark.
+---
+   Movimiento (para animarla en Flow/Kling): Limón steps forward proudly as Plátano bends backwards awkwardly, looking cowardly.
+
+[FALTA] Escena 6
+   Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_06.png
+   (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_06.mp4)
+   Adjunta antes la ficha de: Plátano
+   (En esta escena se escucha: Plátano: ¡Perdóname, Fresa! ¡La culpa es de mis manchas de madurez, nublan mi juicio!)
+---
+Create one scene of an animated short film. Scene: Low angle of Plátano kneeling on a decorative fruit napkin, pleading with cartoonish dramatic despair. Keep every character exactly as in their reference image (same face, hair, clothes and colors). Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. Vertical 9:16 aspect ratio for a phone screen, main subject centered, leave the bottom quarter calm for subtitles. Highly detailed, cinematic lighting, no text, no letters, no watermark.
+---
+   Movimiento (para animarla en Flow/Kling): Plátano slides to his knees dramatically extending his peel arms forward in desperation.
+
+[FALTA] Escena 7
+   Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_07.png
+   (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_07.mp4)
+   Adjunta antes la ficha de: Limón, Fresa
+   (En esta escena se escucha: Limón: Demasiado tarde. Mañana por la mañana, Fresa... ¡tú serás la primera en ir al licuado! / Fresa: ¡No! ¡A la licuadora no!)
+---
+Create one scene of an animated short film. Scene: Ominous high-contrast shot with a blender silhouette looming menacingly in the blurry background. Keep every character exactly as in their reference image (same face, hair, clothes and colors). Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. Vertical 9:16 aspect ratio for a phone screen, main subject centered, leave the bottom quarter calm for subtitles. Highly detailed, cinematic lighting, no text, no letters, no watermark.
+---
+   Movimiento (para animarla en Flow/Kling): Limón points ominously toward the background shadow of a kitchen blender while Fresa covers her mouth in sheer horror.
+
+[FALTA] Escena 8
+   Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_08.png
+   (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_08.mp4)
+   Adjunta antes la ficha de: Fresa, Limón
+   (En esta escena se escucha: Narrador: ¿Logrará Fresa salvarse de las aspas mortales? ¡Síguenos para no perderte el próximo capítulo!)
+---
+Create one scene of an animated short film. Scene: Tense dramatic freeze frame split-screen of Fresa weeping red juice tears and Limón laughing wickedly. Keep every character exactly as in their reference image (same face, hair, clothes and colors). Art style: hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field. Vertical 9:16 aspect ratio for a phone screen, main subject centered, leave the bottom quarter calm for subtitles. Highly detailed, cinematic lighting, no text, no letters, no watermark.
+---
+   Movimiento (para animarla en Flow/Kling): Camera rapidly zooms out with sudden dramatic soap-opera cuts between Fresa's tearful face and Limón's evil smirk.

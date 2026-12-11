@@ -1,0 +1,1 @@
+Sube aquí las imágenes de cada escena con el nombre 1, 2, 3... (o escena_01, escena_02...).

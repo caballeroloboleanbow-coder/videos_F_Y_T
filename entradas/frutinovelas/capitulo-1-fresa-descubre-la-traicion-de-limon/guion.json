@@ -1,0 +1,180 @@
+{
+  "titulo": "¡Traición en el Frutero! Fresa desenmascara a Limón",
+  "referencia": "Capítulo 1",
+  "resumen": "Fresa descubre a su prometido Plátano en una íntima cita con su mejor amiga, la ácida Limón. Entre lágrimas y amargura, un oscuro secreto sobre la licuadora sale a la luz.",
+  "personajes": [
+    {
+      "nombre": "Fresa",
+      "descripcion_visual": "a bright red ripe strawberry heroine with big sparkling green-brown eyes, long dark eyelashes, a tiny gold necklace and a green leafy crown like a hairstyle",
+      "voz": "Leda",
+      "recurrente": true
+    },
+    {
+      "nombre": "Plátano",
+      "descripcion_visual": "a tall elegant yellow banana gentleman with a confident smile, thick eyebrows, a small black bow tie and a slight brown freckle spot on his cheek",
+      "voz": "Algieba",
+      "recurrente": true
+    },
+    {
+      "nombre": "Limón",
+      "descripcion_visual": "a glossy bright yellow lemon villainess with narrow sly eyes, purple eyeshadow, red lipstick and a tiny pearl earring",
+      "voz": "Gacrux",
+      "recurrente": true
+    }
+  ],
+  "escenas": [
+    {
+      "lineas": [
+        {
+          "habla": "Narrador",
+          "texto": "¡El dulce amor puede pudrirse en un solo segundo!",
+          "emocion": "dramática"
+        },
+        {
+          "habla": "Fresa",
+          "texto": "¡¿Plátano?! ¡¿Qué hace tu cáscara pegada a Limón?!",
+          "emocion": "furiosa"
+        }
+      ],
+      "descripcion_visual": "Kitchen fruit bowl on marble counter bathed in dramatic cinematic afternoon light. Fresa enters abruptly, gasping in horror.",
+      "personajes": [
+        "Fresa",
+        "Plátano",
+        "Limón"
+      ],
+      "movimiento_camara": "acercar",
+      "animacion": "Fresa enters quickly from the left, trembling in shock as Plátano quickly jumps away from Limón.",
+      "numero": 1
+    },
+    {
+      "lineas": [
+        {
+          "habla": "Plátano",
+          "texto": "¡Fresa, mi almíbar! No es lo que parece, ¡ella me estaba quitando una peca!",
+          "emocion": "nervioso"
+        }
+      ],
+      "descripcion_visual": "Close-up on Plátano looking guilty and sweating droplets, adjusting his black bow tie nervously.",
+      "personajes": [
+        "Plátano"
+      ],
+      "movimiento_camara": "acercar",
+      "animacion": "Plátano nervously adjusts his bow tie with his eyes darting frantically side to side.",
+      "numero": 2
+    },
+    {
+      "lineas": [
+        {
+          "habla": "Limón",
+          "texto": "Por favor, bobita. Un caballero de su calibre prefiere la acidez de una mujer de verdad.",
+          "emocion": "burlona"
+        }
+      ],
+      "descripcion_visual": "Medium close-up of Limón grinning maliciously, fluttering her purple-shadowed eyes with pure arrogance.",
+      "personajes": [
+        "Limón"
+      ],
+      "movimiento_camara": "izquierda",
+      "animacion": "Limón tilts her head smoothly, flashing a venomous grin and touching her tiny pearl earring.",
+      "numero": 3
+    },
+    {
+      "lineas": [
+        {
+          "habla": "Fresa",
+          "texto": "¡Eras mi mejor amiga! ¡Compartimos el mismo cajón de refrigerador durante semanas!",
+          "emocion": "entre lágrimas"
+        }
+      ],
+      "descripcion_visual": "Dramatic close-up of Fresa clutching her tiny gold necklace with glistening juice tears falling down her cheeks.",
+      "personajes": [
+        "Fresa"
+      ],
+      "movimiento_camara": "acercar",
+      "animacion": "Tears of red juice roll down Fresa's cheeks as she shudders with intense heartbreak.",
+      "numero": 4
+    },
+    {
+      "lineas": [
+        {
+          "habla": "Limón",
+          "texto": "Solo te usé para acercarme a él. ¡Ahora este frutero de cristal nos pertenece!",
+          "emocion": "fría"
+        }
+      ],
+      "descripcion_visual": "Two-shot of Limón stepping forward dominant, while Plátano shrinks into the background looking timid.",
+      "personajes": [
+        "Limón",
+        "Plátano"
+      ],
+      "movimiento_camara": "derecha",
+      "animacion": "Limón steps forward proudly as Plátano bends backwards awkwardly, looking cowardly.",
+      "numero": 5
+    },
+    {
+      "lineas": [
+        {
+          "habla": "Plátano",
+          "texto": "¡Perdóname, Fresa! ¡La culpa es de mis manchas de madurez, nublan mi juicio!",
+          "emocion": "desesperado"
+        }
+      ],
+      "descripcion_visual": "Low angle of Plátano kneeling on a decorative fruit napkin, pleading with cartoonish dramatic despair.",
+      "personajes": [
+        "Plátano"
+      ],
+      "movimiento_camara": "alejar",
+      "animacion": "Plátano slides to his knees dramatically extending his peel arms forward in desperation.",
+      "numero": 6
+    },
+    {
+      "lineas": [
+        {
+          "habla": "Limón",
+          "texto": "Demasiado tarde. Mañana por la mañana, Fresa... ¡tú serás la primera en ir al licuado!",
+          "emocion": "malévola"
+        },
+        {
+          "habla": "Fresa",
+          "texto": "¡No! ¡A la licuadora no!",
+          "emocion": "aterrorizada"
+        }
+      ],
+      "descripcion_visual": "Ominous high-contrast shot with a blender silhouette looming menacingly in the blurry background.",
+      "personajes": [
+        "Limón",
+        "Fresa"
+      ],
+      "movimiento_camara": "acercar",
+      "animacion": "Limón points ominously toward the background shadow of a kitchen blender while Fresa covers her mouth in sheer horror.",
+      "numero": 7
+    },
+    {
+      "lineas": [
+        {
+          "habla": "Narrador",
+          "texto": "¿Logrará Fresa salvarse de las aspas mortales? ¡Síguenos para no perderte el próximo capítulo!",
+          "emocion": "intrigada"
+        }
+      ],
+      "descripcion_visual": "Tense dramatic freeze frame split-screen of Fresa weeping red juice tears and Limón laughing wickedly.",
+      "personajes": [
+        "Fresa",
+        "Limón"
+      ],
+      "movimiento_camara": "alejar",
+      "animacion": "Camera rapidly zooms out with sudden dramatic soap-opera cuts between Fresa's tearful face and Limón's evil smirk.",
+      "numero": 8
+    }
+  ],
+  "descripcion_redes": "¡Traición mortal en el frutero! 🍓💔 Limón le roba el novio a Fresa y prepara el plan más siniestro... ¿Terminará Fresa hecha papilla?",
+  "hashtags": [
+    "#Frutinovela",
+    "#NovelaDeFrutas",
+    "#Telenovela",
+    "#DramaTotal",
+    "#HumorLatino",
+    "#TikTokSeries"
+  ],
+  "estilo_visual": "hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field"
+}
