@@ -67,7 +67,7 @@ Puedes hacer todo desde el navegador de la tableta: GitHub ejecuta el programa e
 
 **Voz con tus grabaciones:** en el paso 1 elige voz **manual**. Te deja un guion para leer y una carpeta `voz_manual` donde subes tus audios grabados con la tableta (`1.m4a`, `2.m4a`…, uno por escena).
 
-> ℹ️ GitHub da 2000 minutos gratis al mes para estas acciones en repositorios privados. Cada video usa unos 5 minutos.
+> ℹ️ Si tu repositorio es **público**, las acciones son gratis sin límite, pero cualquiera puede ver el guion y las imágenes que subas (tu clave secreta NO se ve). Si lo pones **privado** (Settings → General → Change visibility), GitHub da 2000 minutos gratis al mes; cada video usa unos 5 minutos.
 
 ---
 
