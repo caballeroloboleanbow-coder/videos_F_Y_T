@@ -1,0 +1,5 @@
+google-genai>=3.9.0
+python-dotenv>=1.0
+pillow>=10.1
+requests>=2.31
+piper-tts>=1.3

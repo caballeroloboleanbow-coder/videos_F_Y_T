@@ -1,0 +1,99 @@
+name: "1) Crear guion"
+
+on:
+  workflow_dispatch:
+    inputs:
+      historia:
+        description: "¿De qué trata el video? (ej.: David y Goliat)"
+        required: true
+      serie:
+        description: "Serie (escribe el nombre de la carpeta en series/: biblicas, chinas, frutinovelas…)"
+        required: true
+        default: "biblicas"
+      escenas:
+        description: "Número de escenas"
+        required: true
+        default: "8"
+      segundos:
+        description: "Duración aproximada en segundos"
+        required: true
+        default: "60"
+      formato:
+        description: "Formato"
+        type: choice
+        options: [vertical, horizontal, ambos]
+        default: vertical
+      voz:
+        description: "Voz (piper = gratis; manual = te deja el guion para grabarte)"
+        type: choice
+        options: [piper, manual, ninguna, gemini]
+        default: piper
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-escritura
+  cancel-in-progress: false
+
+jobs:
+  guion:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CARPETA_PROYECTOS: entradas
+      HISTORIA: ${{ inputs.historia }}
+      SERIE: ${{ inputs.serie }}
+      ESCENAS: ${{ inputs.escenas }}
+      SEGUNDOS: ${{ inputs.segundos }}
+      FORMATO: ${{ inputs.formato }}
+      VOZ: ${{ inputs.voz }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar programas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q google-genai python-dotenv pillow requests
+
+      - name: Revisar la clave
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Falta el secreto GEMINI_API_KEY. Mira la sección 'Desde la tableta' del README."
+            exit 1
+          fi
+
+      - name: Escribir el guion
+        run: python crear_video.py "$HISTORIA" --serie "$SERIE" --escenas "$ESCENAS" --segundos "$SEGUNDOS" --formato "$FORMATO" --imagenes manual --voz "$VOZ" --solo-guion
+
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add entradas series
+          git commit -q -m "Guion: $HISTORIA ($SERIE)" || echo "Nada nuevo que guardar"
+          git pull -q --rebase && git push -q
+
+      - name: Enlaces
+        run: |
+          CARPETA="entradas/$SERIE/$(python -c 'import os; from crear_video import nombre_carpeta; print(nombre_carpeta(os.environ["HISTORIA"]))')"
+          BASE="${{ github.server_url }}/${{ github.repository }}"
+          {
+            echo "## 📁 Tu episodio: \`$CARPETA\`"
+            echo "1. 📖 [Instrucciones para crear las imágenes]($BASE/blob/${{ github.ref_name }}/$CARPETA/INSTRUCCIONES_IMAGENES.txt)"
+            if [ "$FORMATO" = "ambos" ]; then LISTA="vertical horizontal"; else LISTA="$FORMATO"; fi
+            for F in $LISTA; do
+              echo "2. ⬆️ [Sube aquí las imágenes $F]($BASE/upload/${{ github.ref_name }}/$CARPETA/imagenes_$F) (llámalas 1, 2, 3…) · o [clips animados $F]($BASE/upload/${{ github.ref_name }}/$CARPETA/clips_$F) (opcional)"
+            done
+            if [ "$VOZ" = "manual" ]; then
+              echo "3. 🎙️ [Guion para grabar tu voz]($BASE/blob/${{ github.ref_name }}/$CARPETA/GUION_PARA_GRABAR.txt) · [sube tus grabaciones]($BASE/upload/${{ github.ref_name }}/$CARPETA/voz_manual) (1.m4a, 2.m4a…)"
+            fi
+            echo "4. ✍️ [Revisar o corregir el guion]($BASE/edit/${{ github.ref_name }}/$CARPETA/guion.json)"
+            echo ""
+            echo "Cuando tengas las imágenes, ejecuta **2) Armar video** con la misma historia y serie."
+          } >> "$GITHUB_STEP_SUMMARY"

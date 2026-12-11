@@ -1,9 +1,18 @@
 # Claves secretas: NUNCA subir a GitHub
 .env
 
-# Videos, imágenes y audios generados (pesan mucho)
+# Proyectos hechos en tu computadora (pesan mucho)
 proyectos/
-musica/
+
+# En "entradas/" (lo que usa GitHub Actions) se guardan el guion, tus imágenes,
+# clips y grabaciones; lo que el programa vuelve a generar no se guarda:
+entradas/**/voz/
+entradas/**/voz_piper/
+entradas/**/trabajo_*/
+entradas/**/salida/
+
+# Voces de Piper descargadas
+voces_piper/
 
 # Python
 __pycache__/

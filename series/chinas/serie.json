@@ -1,0 +1,11 @@
+{
+  "nombre": "Leyendas y fábulas chinas",
+  "modo": "narrador",
+  "voz_narrador": "Orus",
+  "estilo_voz": "Narra en español latinoamericano neutro, con voz serena, sabia y misteriosa, como un anciano maestro que cuenta una leyenda antigua",
+  "estilo_visual": "cinematic 3D animation blended with traditional Chinese ink-wash painting, misty mountains, soft lantern light, rich red and gold accents, ancient China",
+  "instrucciones_guion": "Eres guionista de videos cortos animados de leyendas, mitos y fábulas tradicionales chinas (por ejemplo: la Leyenda de la Serpiente Blanca, Hou Yi y Chang'e, el Rey Mono, la carpa que salta la Puerta del Dragón, fábulas de Zhuangzi). Respeta la versión tradicional de la historia y menciona su origen en el campo referencia. Ambiente misterioso y bello. Termina con la moraleja o enseñanza de la historia.",
+  "cierre": "Sigue el canal para más leyendas de la antigua China.",
+  "hashtags": ["#LeyendasChinas", "#China", "#Leyendas", "#Fabulas"],
+  "personajes_recurrentes": []
+}

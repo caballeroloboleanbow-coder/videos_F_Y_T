@@ -1,0 +1,64 @@
+name: Pruebas
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar programas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-liberation > /dev/null
+          pip install -q -r requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: voces_piper
+          key: voces-piper-v1
+
+      - name: Demo sin IA (los dos formatos)
+        run: python crear_video.py --demo --formato ambos
+
+      - name: Voces de Piper en español
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from videos_ia import piper_voz
+          voces = {piper_voz.NARRADOR, *piper_voz.HOMBRES, *piper_voz.MUJERES}
+          for v in sorted(voces):
+              destino = Path(f"/tmp/{v.replace(':', '_')}.wav")
+              piper_voz.grabar(v, "Hola, esta es una prueba de la voz en español.", destino)
+              assert destino.stat().st_size > 10000, v
+              print("ok", v, destino.stat().st_size)
+          PY
+
+      - name: Episodio simulado completo (imágenes por API simulada + voz Piper)
+        run: python pruebas/simulacion.py "Prueba Piper" --serie frutinovelas --voz piper
+
+      - name: Modo mixto (imágenes y clips subidos a mano)
+        env:
+          CARPETA_PROYECTOS: entradas
+        run: |
+          python pruebas/simulacion.py "Prueba mixta" --serie biblicas --imagenes manual --voz ninguna --solo-guion
+          C=entradas/biblicas/prueba-mixta
+          ffmpeg -loglevel error -f lavfi -i "testsrc=s=1024x1024:d=1" -frames:v 1 "$C/imagenes_vertical/1.jpg"
+          ffmpeg -loglevel error -f lavfi -i "testsrc2=s=720x1280:d=5" -pix_fmt yuv420p "$C/clips_vertical/2.mp4"
+          ffmpeg -loglevel error -f lavfi -i "testsrc=s=1024x1024:d=1" -frames:v 1 "$C/imagenes_vertical/Escena 3.png"
+          python pruebas/simulacion.py "Prueba mixta" --serie biblicas --imagenes manual --voz piper
+          ls -la "$C/salida"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videos-de-prueba
+          path: |
+            proyectos/**/salida/*.mp4
+            entradas/**/salida/*.mp4
