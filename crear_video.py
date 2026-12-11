@@ -76,7 +76,6 @@ def main() -> None:
 
     cfg = Config()
     serie = cargar_serie(args.serie)
-    montaje.verificar_ffmpeg()
     formatos = ["vertical", "horizontal"] if args.formato == "ambos" else [args.formato]
     nombre = "demo" if args.demo else nombre_carpeta(args.historia)
     proyecto = cfg.carpeta_proyectos / serie["id"] / nombre
@@ -136,6 +135,8 @@ def main() -> None:
         print("\n" + mensaje + "\nRevísalo y, cuando quieras, ejecuta el mismo comando sin --solo-guion.")
         resumen_github(mensaje)
         return
+
+    montaje.verificar_ffmpeg()
 
     # 2. Voces (sirven para todos los formatos)
     from videos_ia.voz import crear_voces
