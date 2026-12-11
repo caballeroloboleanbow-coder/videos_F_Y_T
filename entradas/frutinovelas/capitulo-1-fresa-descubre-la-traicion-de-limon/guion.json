@@ -44,7 +44,12 @@
       ],
       "movimiento_camara": "acercar",
       "animacion": "Fresa enters quickly from the left, trembling in shock as Plátano quickly jumps away from Limón.",
-      "numero": 1
+      "numero": 1,
+      "encuadre": "Wide establishing shot at counter height, 24mm lens, deep focus on the fruit bowl then shallow focus on the three characters",
+      "iluminacion": "Golden late-afternoon sunlight streaming through a window on the left, warm amber highlights, long soft shadows, dust particles floating in the light beams",
+      "ambiente": "Luxurious white marble kitchen counter with grey veins, a crystal fruit bowl full of apples, oranges and grapes, copper pots hanging in the blurred background, a small potted basil plant, tiny water droplets on every fruit",
+      "actuacion": "Fresa freezes mid-step on the left with both hands over her mouth, eyes wide open and eyebrows raised in horror; Plátano leaps back with an exaggerated guilty grin; Limón leans on Plátano's arm with a smug half-smile and half-closed eyes",
+      "sonido": "Quick footsteps on marble, a sharp gasp, a dramatic soap-opera sting"
     },
     {
       "lineas": [
@@ -60,7 +65,12 @@
       ],
       "movimiento_camara": "acercar",
       "animacion": "Plátano nervously adjusts his bow tie with his eyes darting frantically side to side.",
-      "numero": 2
+      "numero": 2,
+      "encuadre": "Tight close-up on the face, 85mm lens, very shallow depth of field, background reduced to creamy bokeh",
+      "iluminacion": "Warm key light from the window with a cool blue rim light, sweat droplets sparkling",
+      "ambiente": "Blurred kitchen cabinets and spice jars behind him, glossy banana peel texture with tiny brown freckles, beads of sweat rolling down his peel",
+      "actuacion": "Plátano tugs his black bow tie with one trembling hand, forced nervous smile, eyebrows tilted up in guilt, eyes darting to the side, a big gulp in his throat",
+      "sonido": "Nervous gulp, faint ticking of a kitchen clock"
     },
     {
       "lineas": [
@@ -76,7 +86,12 @@
       ],
       "movimiento_camara": "izquierda",
       "animacion": "Limón tilts her head smoothly, flashing a venomous grin and touching her tiny pearl earring.",
-      "numero": 3
+      "numero": 3,
+      "encuadre": "Medium close-up, slightly low angle to make her look powerful, 50mm lens, shallow depth of field",
+      "iluminacion": "Dramatic side light with deep shadows on one half of her face, warm golden glow, a small sparkle on her pearl earring",
+      "ambiente": "Marble backsplash and a shiny chrome faucet blurred behind her, highly detailed dimpled lemon peel texture with a glossy shine",
+      "actuacion": "Limón tilts her head, slowly flutters her purple-shadowed eyelids, one eyebrow raised, venomous wide grin with red lips, one tiny hand touching her pearl earring",
+      "sonido": "Soft mocking giggle, a light jewelry clink"
     },
     {
       "lineas": [
@@ -92,7 +107,12 @@
       ],
       "movimiento_camara": "acercar",
       "animacion": "Tears of red juice roll down Fresa's cheeks as she shudders with intense heartbreak.",
-      "numero": 4
+      "numero": 4,
+      "encuadre": "Extreme close-up on her face, 100mm macro lens, eyes in razor-sharp focus",
+      "iluminacion": "Soft melancholic window light with a cool blue tint, tears catching bright highlights",
+      "ambiente": "Blurred stainless steel refrigerator behind her, ultra-detailed strawberry skin with tiny yellow seeds, thick glistening red juice tears running down her cheeks",
+      "actuacion": "Fresa clutches her tiny gold star necklace with both hands, trembling lower lip, eyebrows pinched in heartbreak, big watery eyes looking up",
+      "sonido": "Quiet sobbing, a single drip of juice falling on marble"
     },
     {
       "lineas": [
@@ -109,7 +129,12 @@
       ],
       "movimiento_camara": "derecha",
       "animacion": "Limón steps forward proudly as Plátano bends backwards awkwardly, looking cowardly.",
-      "numero": 5
+      "numero": 5,
+      "encuadre": "Medium two-shot, 35mm lens, Limón sharp in the foreground and Plátano softer in the background",
+      "iluminacion": "Cold dramatic top light on Limón, warm dim light on Plátano, high contrast",
+      "ambiente": "Marble counter with a crystal fruit bowl and a folded fruit-pattern napkin, kitchen stove and range hood blurred behind",
+      "actuacion": "Limón steps forward with her hand on her hip and chin raised, cold confident smirk; Plátano shrinks back with slumped shoulders, worried eyebrows and a small frown",
+      "sonido": "Confident footsteps on marble, a low suspense drone"
     },
     {
       "lineas": [
@@ -125,7 +150,12 @@
       ],
       "movimiento_camara": "alejar",
       "animacion": "Plátano slides to his knees dramatically extending his peel arms forward in desperation.",
-      "numero": 6
+      "numero": 6,
+      "encuadre": "Low angle shot from counter level, 28mm lens, dynamic tilted composition",
+      "iluminacion": "Warm afternoon light with a theatrical spotlight feeling on Plátano",
+      "ambiente": "A colorful citrus-pattern kitchen napkin under him, crystal fruit bowl with apples and oranges on the left, kitchen sink and window in the background",
+      "actuacion": "Plátano kneels dramatically with both arms stretched forward, pleading open hands, mouth open mid-cry, tears in his eyes, exaggerated soap-opera despair",
+      "sonido": "Dramatic thud of knees on fabric, a desperate cry"
     },
     {
       "lineas": [
@@ -147,7 +177,12 @@
       ],
       "movimiento_camara": "acercar",
       "animacion": "Limón points ominously toward the background shadow of a kitchen blender while Fresa covers her mouth in sheer horror.",
-      "numero": 7
+      "numero": 7,
+      "encuadre": "Wide ominous shot, 24mm lens, the blender large and threatening in the background",
+      "iluminacion": "High-contrast dramatic light, darker kitchen, a cold blue glow on the shiny blender, warm light only on the characters' faces",
+      "ambiente": "Big stainless steel blender with sharp blades on the counter, scattered strawberries, bananas and oranges around it, marble counter with water droplets",
+      "actuacion": "Limón points at the blender with a wicked grin and narrowed eyes; Fresa covers her mouth with both hands, eyes wide in terror, shaking",
+      "sonido": "A blender motor briefly whirring, thunder-like soap-opera sting"
     },
     {
       "lineas": [
@@ -157,14 +192,19 @@
           "emocion": "intrigada"
         }
       ],
-      "descripcion_visual": "Tense dramatic freeze frame split-screen of Fresa weeping red juice tears and Limón laughing wickedly.",
+      "descripcion_visual": "Tense cliffhanger moment: Fresa weeping red juice tears and Limón laughing wickedly next to her.",
       "personajes": [
         "Fresa",
         "Limón"
       ],
       "movimiento_camara": "alejar",
       "animacion": "Camera rapidly zooms out with sudden dramatic soap-opera cuts between Fresa's tearful face and Limón's evil smirk.",
-      "numero": 8
+      "numero": 8,
+      "encuadre": "Dramatic close-up on both faces side by side, 85mm lens, slow push-in",
+      "iluminacion": "Moody cliffhanger light, warm on Fresa's tears, cold green tint on Limón",
+      "ambiente": "Blurred kitchen background, glistening red juice tears on Fresa, glossy lemon peel on Limón",
+      "actuacion": "Fresa weeps with trembling lips and pleading eyes; Limón laughs wickedly with her head tilted back and eyes half-closed",
+      "sonido": "Evil laugh fading out, dramatic telenovela final chord"
     }
   ],
   "descripcion_redes": "¡Traición mortal en el frutero! 🍓💔 Limón le roba el novio a Fresa y prepara el plan más siniestro... ¿Terminará Fresa hecha papilla?",

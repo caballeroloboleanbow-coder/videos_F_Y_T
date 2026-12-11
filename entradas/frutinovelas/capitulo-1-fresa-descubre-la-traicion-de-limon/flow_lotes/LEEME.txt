@@ -5,7 +5,8 @@ Pega el contenido o importa el .txt en la extensión.
 
 1_fichas_personajes.txt  → opcional: fichas para usar como «ingredientes» en Flow.
 2_imagenes_<formato>.txt → una imagen por escena (Nano Banana).
-3_videos_<formato>.txt   → un clip por escena (Veo), con los diálogos exactos en español.
+3_videos_<formato>.txt   → clips de 8 s (Veo) con los diálogos exactos en español. Si un diálogo
+   no cabe en 8 s, la escena se divide en 2 clips: mira 3_videos_<formato>_ORDEN.txt.
    Si solo quieres animar 2 o 3 escenas, borra las demás líneas; mira la sección ⭐ de
    INSTRUCCIONES_IMAGENES.txt para saber cuáles lucen más.
 

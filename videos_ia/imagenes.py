@@ -63,6 +63,17 @@ def prompt_ficha(guion: dict, personaje: dict) -> str:
     )
 
 
+def detalles_escena(escena: dict) -> str:
+    """Detalles de dirección (encuadre, luz, ambiente, actuación) si el guion los trae."""
+    partes = []
+    for clave, etiqueta in (("encuadre", "Camera"), ("iluminacion", "Lighting"),
+                            ("ambiente", "Setting and props"), ("actuacion", "Acting")):
+        valor = (escena.get(clave) or "").strip().rstrip(".")
+        if valor:
+            partes.append(f"{etiqueta}: {valor}.")
+    return (" ".join(partes) + " ") if partes else ""
+
+
 def prompt_escena(guion: dict, escena: dict, proporcion: str, con_referencias: bool) -> str:
     consistencia = (
         "Keep every character exactly as in their reference image (same face, hair, clothes and colors). "
@@ -75,7 +86,7 @@ def prompt_escena(guion: dict, escena: dict, proporcion: str, con_referencias: b
                     "leave the bottom quarter calm for subtitles")
     return (
         f"Create one scene of an animated short film. Scene: {escena['descripcion_visual']} "
-        f"{consistencia}Art style: {guion['estilo_visual']}. {encuadre}. "
+        f"{detalles_escena(escena)}{consistencia}Art style: {guion['estilo_visual']}. {encuadre}. "
         "Highly detailed, cinematic lighting, no text, no letters, no watermark."
     )
 
@@ -231,9 +242,14 @@ def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: P
             nombre = f"escena_{escena['numero']:02d}"
             hecho = "✓ YA TIENES CLIP" if buscar_clip(carpeta_clips, nombre) else "pendiente"
             t.append(f"[{hecho}] Escena {escena['numero']} → guardar como {mostrar(carpeta_clips / (nombre + '.mp4'))}")
-            t.append("---")
-            t.append(prompt_flow(guion, escena))
-            t.append("---")
+            from .lotes_flow import prompts_video_escena
+            partes = prompts_video_escena(guion, escena, formatos[primer_formato])
+            for i, prompt in enumerate(partes, 1):
+                if len(partes) > 1:
+                    t.append(f"   Clip {i} de {len(partes)} (el diálogo no cabe en 8 s):")
+                t.append("---")
+                t.append(prompt)
+                t.append("---")
         t.append("")
     t.append("Consejos: si una imagen no te gusta, pide «otra versión» en el mismo chat. Si un personaje")
     t.append("sale distinto, adjunta de nuevo su ficha y escribe «igual a la imagen adjunta».")

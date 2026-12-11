@@ -35,18 +35,76 @@ def prompt_ficha_lote(guion: dict, personaje: dict) -> str:
     )
 
 
+MAX_PALABRAS_CLIP = 14  # lo que cabe hablado con calma en un clip de 8 segundos
+
+
+def _detalles(escena: dict, sonido: bool = False) -> str:
+    partes = []
+    claves = [("encuadre", "Camera"), ("iluminacion", "Lighting"), ("ambiente", "Setting and props"),
+              ("actuacion", "Acting")]
+    if sonido:
+        claves.append(("sonido", "Ambient sound effects"))
+    for clave, etiqueta in claves:
+        valor = (escena.get(clave) or "").strip().rstrip(".")
+        if valor:
+            partes.append(f"{etiqueta}: {valor}.")
+    return (" ".join(partes) + " ") if partes else ""
+
+
 def prompt_imagen_lote(guion: dict, escena: dict, proporcion: str) -> str:
+    formato = "vertical 9:16" if proporcion == "9:16" else "horizontal 16:9"
     return _una_linea(
-        f"A scene from an animated short film. {escena['descripcion_visual']} "
+        f"Only one single image, {formato} (not a grid, not a collage, no split screen). "
+        f"A scene from an animated short film. {escena['descripcion_visual']} {_detalles(escena)}"
         f"{_personajes(guion, escena['personajes'])}Art style: {guion['estilo_visual']}. "
         f"{ENCUADRE.get(proporcion, ENCUADRE['9:16'])}. Highly detailed, cinematic lighting, "
         "no text, no letters, no watermark."
     )
 
 
-def dialogos(escena: dict) -> str:
-    partes = []
+def _partir_texto(texto: str, maximo: int) -> list[str]:
+    """Parte una frase larga en trozos de hasta `maximo` palabras, cortando de preferencia en signos."""
+    palabras = texto.split()
+    if len(palabras) <= maximo:
+        return [texto]
+    trozos, actual = [], []
+    for palabra in palabras:
+        actual.append(palabra)
+        corte = palabra[-1] in ".,;:!?…" and len(actual) >= maximo // 2
+        if len(actual) >= maximo or corte:
+            trozos.append(" ".join(actual))
+            actual = []
+    if actual:
+        if trozos and len(actual) <= 3:
+            trozos[-1] += " " + " ".join(actual)
+        else:
+            trozos.append(" ".join(actual))
+    return trozos
+
+
+def partes_dialogo(escena: dict, maximo: int = MAX_PALABRAS_CLIP) -> list[list[dict]]:
+    """Reparte las líneas de la escena en grupos que caben en un clip de 8 s (máx. `maximo` palabras)."""
+    piezas = []
     for linea in escena.get("lineas", []):
+        texto = linea.get("texto", "").strip()
+        for trozo in (_partir_texto(texto, maximo) if texto else []):
+            piezas.append({**linea, "texto": trozo})
+    grupos, actual, cuenta = [], [], 0
+    for pieza in piezas:
+        n = len(pieza["texto"].split())
+        if actual and cuenta + n > maximo:
+            grupos.append(actual)
+            actual, cuenta = [], 0
+        actual.append(pieza)
+        cuenta += n
+    if actual:
+        grupos.append(actual)
+    return grupos or [[]]
+
+
+def dialogos(escena: dict, lineas: list[dict] | None = None) -> str:
+    partes = []
+    for linea in (escena.get("lineas", []) if lineas is None else lineas):
         texto = linea.get("texto", "").strip()
         if not texto:
             continue
@@ -56,18 +114,29 @@ def dialogos(escena: dict) -> str:
         partes.append(f'{quien} says in Spanish{como}: "{texto}"')
     if not partes:
         return ""
-    return ("Audio: " + " Then ".join(partes) +
-            " Natural Latin American Spanish voices, lip-sync, no background music.")
+    return ("Dialogue: " + " Then ".join(partes) +
+            " Natural Latin American Spanish voices, clear lip-sync, speak calmly so every word fits in 8 seconds, "
+            "no background music.")
+
+
+def prompts_video_escena(guion: dict, escena: dict, proporcion: str) -> list[str]:
+    """Uno o más clips de 8 s por escena (si el diálogo es largo, se divide en partes)."""
+    movimiento = escena.get("animacion") or "Gentle cinematic camera movement."
+    grupos = partes_dialogo(escena)
+    prompts = []
+    for i, grupo in enumerate(grupos, 1):
+        parte = f"(Part {i} of {len(grupos)}, continue the same shot.) " if len(grupos) > 1 else ""
+        prompts.append(_una_linea(
+            f"8-second animated short film clip. {parte}{escena['descripcion_visual']} Action: {movimiento} "
+            f"{_detalles(escena, sonido=True)}{_personajes(guion, escena['personajes'])}"
+            f"Art style: {guion['estilo_visual']}. {ENCUADRE.get(proporcion, ENCUADRE['9:16'])}. "
+            f"Smooth cinematic motion, no text, no subtitles. {dialogos(escena, grupo)}"
+        ))
+    return prompts
 
 
 def prompt_video_lote(guion: dict, escena: dict, proporcion: str) -> str:
-    movimiento = escena.get("animacion") or "Gentle cinematic camera movement."
-    return _una_linea(
-        f"Animated short film scene. {escena['descripcion_visual']} Action: {movimiento} "
-        f"{_personajes(guion, escena['personajes'])}Art style: {guion['estilo_visual']}. "
-        f"{ENCUADRE.get(proporcion, ENCUADRE['9:16'])}. Smooth cinematic motion, no text, no subtitles. "
-        f"{dialogos(escena)}"
-    )
+    return prompts_video_escena(guion, escena, proporcion)[0]
 
 
 def _escribir(destino: Path, prompts: list[str]) -> None:
@@ -88,7 +157,17 @@ def escribir_lotes(guion: dict, carpeta_proyecto: Path, formatos: dict[str, str]
         _escribir(destino, [prompt_imagen_lote(guion, e, proporcion) for e in guion["escenas"]])
         hechos.append(destino)
         destino = carpeta / f"3_videos_{formato}.txt"
-        _escribir(destino, [prompt_video_lote(guion, e, proporcion) for e in guion["escenas"]])
+        videos, mapa = [], []
+        for e in guion["escenas"]:
+            partes = prompts_video_escena(guion, e, proporcion)
+            for i, prompt in enumerate(partes, 1):
+                videos.append(prompt)
+                mapa.append(f"clip {len(videos)} = escena {e['numero']}" +
+                            (f" (parte {i} de {len(partes)})" if len(partes) > 1 else ""))
+        _escribir(destino, videos)
+        (carpeta / f"3_videos_{formato}_ORDEN.txt").write_text(
+            "Qué escena es cada clip (los diálogos largos se dividen en 2 clips de 8 s):\n" + "\n".join(mapa) + "\n",
+            encoding="utf-8")
         hechos.append(destino)
     (carpeta / "LEEME.txt").write_text(
         "PROMPTS EN LOTE PARA GOOGLE FLOW (extensiones de Chrome como Auto Flow o Veo Automation)\n"
@@ -97,7 +176,8 @@ def escribir_lotes(guion: dict, carpeta_proyecto: Path, formatos: dict[str, str]
         "Pega el contenido o importa el .txt en la extensión.\n\n"
         "1_fichas_personajes.txt  → opcional: fichas para usar como «ingredientes» en Flow.\n"
         "2_imagenes_<formato>.txt → una imagen por escena (Nano Banana).\n"
-        "3_videos_<formato>.txt   → un clip por escena (Veo), con los diálogos exactos en español.\n"
+        "3_videos_<formato>.txt   → clips de 8 s (Veo) con los diálogos exactos en español. Si un diálogo\n"
+        "   no cabe en 8 s, la escena se divide en 2 clips: mira 3_videos_<formato>_ORDEN.txt.\n"
         "   Si solo quieres animar 2 o 3 escenas, borra las demás líneas; mira la sección ⭐ de\n"
         "   INSTRUCCIONES_IMAGENES.txt para saber cuáles lucen más.\n\n"
         "CÓMO SUBIR LO DESCARGADO A GITHUB\n"
