@@ -13,8 +13,8 @@ from .config import RAIZ
 CARPETA_VOCES = RAIZ / "voces_piper"
 
 # Voces de Piper en español (https://huggingface.co/rhasspy/piper-voices)
-NARRADOR = "es_MX-claude-high"
-HOMBRES = ["es_MX-ald-medium", "es_ES-davefx-medium", "es_MX-claude-high"]
+NARRADOR = "es_MX-ald-medium"
+HOMBRES = ["es_MX-claude-high", "es_ES-davefx-medium", "es_MX-ald-medium"]
 MUJERES = ["es_AR-daniela-high", "es_ES-sharvard-medium:1"]
 
 # Voces de Gemini que son femeninas (para elegir una voz de Piper parecida)
