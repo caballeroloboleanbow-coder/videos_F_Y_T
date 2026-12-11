@@ -9,7 +9,7 @@ import subprocess
 import wave
 from pathlib import Path
 
-from .config import Config
+from .config import Config, mostrar
 from .gemini import con_reintentos, crear_cliente, decodificar
 from .guion import NARRADOR
 from .montaje import duracion
@@ -35,11 +35,16 @@ def _guardar_audio_gemini(salida, destino: Path) -> None:
 class Locutor:
     """Elige el motor y la voz de cada línea y la graba."""
 
-    def __init__(self, cfg: Config, serie: dict, guion: dict, demo: bool = False):
-        self.cfg, self.serie, self.demo = cfg, serie, demo
+    def __init__(self, cfg: Config, serie: dict, guion: dict, demo: bool = False, motor: str = "gemini"):
+        self.cfg, self.serie, self.demo, self.motor = cfg, serie, demo, motor
         self.voces = {p["nombre"]: p["voz"] for p in guion["personajes"]}
-        self.elevenlabs = bool(cfg.elevenlabs_api_key and cfg.elevenlabs_voice_id) and not demo
+        self.elevenlabs = (bool(cfg.elevenlabs_api_key and cfg.elevenlabs_voice_id)
+                           and not demo and motor == "gemini")
         self._cliente = None
+        self.piper = None
+        if motor == "piper" and not demo:
+            from .piper_voz import AsignadorPiper
+            self.piper = AsignadorPiper(serie, guion)
 
     def extension(self, linea: dict) -> str:
         return "mp3" if self.elevenlabs and linea["habla"] == NARRADOR else "wav"
@@ -51,6 +56,9 @@ class Locutor:
             subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
                             "-i", f"sine=frequency={frecuencia}:duration={segundos:.2f}",
                             "-af", "volume=0.15", "-ar", "24000", "-ac", "1", str(destino)], check=True)
+        elif self.piper:
+            from . import piper_voz
+            piper_voz.grabar(self.piper.voz(linea["habla"]), linea["texto"], destino)
         elif destino.suffix == ".mp3":
             self._elevenlabs(linea["texto"], destino, descripcion)
         else:
@@ -120,12 +128,9 @@ EXT_AUDIO = (".mp3", ".wav", ".m4a", ".ogg", ".aac", ".opus")
 
 
 def _buscar_audio(carpeta: Path, nombre: str) -> Path | None:
-    if not carpeta.exists():
-        return None
-    for archivo in carpeta.iterdir():
-        if archivo.stem.lower() == nombre and archivo.suffix.lower() in EXT_AUDIO:
-            return archivo
-    return None
+    from .imagenes import buscar_imagen
+
+    return buscar_imagen(carpeta, nombre, EXT_AUDIO)
 
 
 def _marcas_proporcionales(escena: dict, total: float) -> list[dict]:
@@ -154,8 +159,8 @@ def _convertir(origen: Path, destino: Path, segundos_silencio: float | None = No
 def escribir_guion_para_grabar(guion: dict, carpeta_manual: Path, destino: Path) -> None:
     t = [f"GUION PARA GRABAR «{guion['titulo']}»", "=" * 60,
          "Graba cada escena en un archivo aparte (con el celular o la computadora) y guárdalo en:",
-         f"   {carpeta_manual}",
-         "con el nombre escena_01, escena_02... (puede ser .mp3, .m4a, .wav u .ogg).",
+         f"   {mostrar(carpeta_manual)}",
+         "con el nombre 1, 2, 3... (o escena_01, escena_02...). Puede ser .mp3, .m4a, .wav u .ogg.",
          "Deja medio segundo de silencio al empezar y al terminar cada grabación.", ""]
     for escena in guion["escenas"]:
         t.append(f"--- escena_{escena['numero']:02d} ---")
@@ -168,18 +173,21 @@ def escribir_guion_para_grabar(guion: dict, carpeta_manual: Path, destino: Path)
 
 def crear_voces(cfg: Config, serie: dict, guion: dict, carpeta: Path, demo: bool = False,
                 modo: str = "gemini") -> list[Path]:
-    """modo: "gemini" (voz con IA), "manual" (tus grabaciones) o "ninguna" (sin voz, solo subtítulos)."""
+    """modo: "gemini" (voz con IA), "piper" (voz gratis), "manual" (tus grabaciones) o "ninguna"."""
     carpeta.mkdir(parents=True, exist_ok=True)
     if modo == "manual" and not demo:
         return _voces_manuales(guion, carpeta)
     if modo == "ninguna" and not demo:
         return _sin_voz(guion, carpeta)
+    if modo == "piper" and not demo:
+        return _voces_ia(cfg, serie, guion, carpeta.parent / "voz_piper", demo, motor="piper")
     try:
         return _voces_ia(cfg, serie, guion, carpeta, demo)
     except Exception as error:  # noqa: BLE001
         raise RuntimeError(
             f"{error}\n\nLa voz con IA necesita facturación activada (con la clave gratuita da error 404). Gratis puedes:\n"
             "  • grabar tu propia voz:      agrega --voz manual\n"
+            "  • usar la voz gratis Piper:  agrega --voz piper\n"
             "  • hacer el video sin voz:    agrega --voz ninguna  (solo subtítulos y música)"
         ) from error
 
@@ -193,8 +201,8 @@ def _voces_manuales(guion: dict, carpeta: Path) -> list[Path]:
     if faltan:
         raise SystemExit(
             f"\n🎙️  Faltan tus grabaciones: {', '.join(faltan)}\n"
-            f"   Lee el guion en: {carpeta.parent / 'GUION_PARA_GRABAR.txt'}\n"
-            f"   Guarda los audios en: {manual}\n"
+            f"   Lee el guion en: {mostrar(carpeta.parent / 'GUION_PARA_GRABAR.txt')}\n"
+            f"   Guarda los audios en: {mostrar(manual)}\n"
             "   Luego vuelve a ejecutar el mismo comando."
         )
     rutas = []
@@ -228,8 +236,10 @@ def _sin_voz(guion: dict, carpeta: Path) -> list[Path]:
     return rutas
 
 
-def _voces_ia(cfg: Config, serie: dict, guion: dict, carpeta: Path, demo: bool = False) -> list[Path]:
-    locutor = Locutor(cfg, serie, guion, demo)
+def _voces_ia(cfg: Config, serie: dict, guion: dict, carpeta: Path, demo: bool = False,
+              motor: str = "gemini") -> list[Path]:
+    carpeta.mkdir(parents=True, exist_ok=True)
+    locutor = Locutor(cfg, serie, guion, demo, motor)
     rutas = []
     for escena in guion["escenas"]:
         numero = escena["numero"]

@@ -6,12 +6,14 @@ Dos maneras:
   gratis en la app de Gemini, y las guardas con el nombre que te indica.
 """
 
+import re
 from pathlib import Path
 
-from .config import Config
+from .config import Config, mostrar
 from .gemini import con_reintentos, crear_cliente, decodificar, imagen_a_parte
 
 EXTENSIONES = (".png", ".jpg", ".jpeg", ".webp")
+EXT_VIDEO = (".mp4", ".mov", ".webm", ".m4v")
 
 
 def nombre_archivo(texto: str) -> str:
@@ -19,14 +21,28 @@ def nombre_archivo(texto: str) -> str:
     return limpio.strip("_") or "personaje"
 
 
-def buscar_imagen(carpeta: Path, nombre: str) -> Path | None:
+def coincide(nombre_archivo_sin_ext: str, buscado: str) -> bool:
+    """«escena_01» también acepta «1», «01», «escena1», «Escena 1»… (fácil de renombrar en la tableta)."""
+    a, b = nombre_archivo_sin_ext.lower().strip(), buscado.lower()
+    if a == b:
+        return True
+    num_buscado = re.fullmatch(r"escena_(\d+)", b)
+    num_archivo = re.fullmatch(r"(?:escena)?[ _-]?0*(\d+)", a)
+    return bool(num_buscado and num_archivo and int(num_buscado.group(1)) == int(num_archivo.group(1)))
+
+
+def buscar_imagen(carpeta: Path, nombre: str, extensiones=EXTENSIONES) -> Path | None:
     """Busca nombre.png / .jpg / .jpeg / .webp (sin importar mayúsculas)."""
     if not carpeta.exists():
         return None
-    for archivo in carpeta.iterdir():
-        if archivo.stem.lower() == nombre.lower() and archivo.suffix.lower() in EXTENSIONES:
+    for archivo in sorted(carpeta.iterdir()):
+        if archivo.suffix.lower() in extensiones and coincide(archivo.stem, nombre):
             return archivo
     return None
+
+
+def buscar_clip(carpeta: Path, nombre: str) -> Path | None:
+    return buscar_imagen(carpeta, nombre, EXT_VIDEO)
 
 
 def carpeta_ficha(personaje: dict, carpeta: Path, carpeta_serie: Path) -> Path:
@@ -147,9 +163,14 @@ def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: P
     t.append("1. Abre https://gemini.google.com (o la app de Gemini en el celular).")
     t.append("2. Para cada imagen: copia el texto entre las líneas ---, pégalo en Gemini y envíalo.")
     t.append("   Si te pide adjuntar una ficha, súbela con el botón + antes de enviar.")
-    t.append("3. Descarga la imagen y guárdala EXACTAMENTE en la carpeta y con el nombre que se indica")
-    t.append("   (puede ser .png o .jpg).")
+    t.append("3. Descarga la imagen y guárdala en la carpeta que se indica. Para las escenas basta con")
+    t.append("   llamarlas 1, 2, 3... (o escena_01, escena_02...). Pueden ser .png, .jpg o .webp.")
     t.append("4. Cuando tengas todas, vuelve a ejecutar el mismo comando y el programa arma el video.")
+    t.append("")
+    t.append("¿Quieres escenas animadas? En vez de (o además de) la imagen, puedes subir un clip de video")
+    t.append("hecho en Flow, Veo, Kling u otra app. Crea primero la imagen, anímala en esa app con el texto")
+    t.append("de «Movimiento» de cada escena y guarda el clip en la carpeta clips_... como escena_01.mp4.")
+    t.append("Si una escena tiene clip, se usa el clip; si no, la imagen con movimiento suave.")
     t.append("")
     t.append("Consejos: si una imagen no te gusta, pide «otra versión» en el mismo chat. Si un personaje")
     t.append("sale distinto, adjunta de nuevo su ficha y escribe «igual a la imagen adjunta».")
@@ -165,7 +186,7 @@ def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: P
             hecha = buscar_imagen(carpeta, nombre)
             estado = "✓ YA LA TIENES" if hecha else "FALTA"
             t.append(f"[{estado}] Ficha de {p['nombre']}")
-            t.append(f"   Guardar como: {carpeta / (nombre + '.png')}")
+            t.append(f"   Guardar como: {mostrar(carpeta / (nombre + '.png'))}")
             if p.get("recurrente"):
                 t.append("   (Personaje fijo de la serie: esta ficha se usa en todos los episodios.)")
             t.append("---")
@@ -175,13 +196,20 @@ def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: P
 
     for formato, proporcion in formatos.items():
         carpeta = carpeta_proyecto / f"imagenes_{formato}"
+        carpeta_clips = carpeta_proyecto / f"clips_{formato}"
         t.append(f"PASO B: ESCENAS EN FORMATO {formato.upper()} ({proporcion})")
         t.append("-" * 70)
         for escena in guion["escenas"]:
             nombre = f"escena_{escena['numero']:02d}"
-            estado = "✓ YA LA TIENES" if buscar_imagen(carpeta, nombre) else "FALTA"
+            if buscar_clip(carpeta_clips, nombre):
+                estado = "✓ TIENES CLIP"
+            elif buscar_imagen(carpeta, nombre):
+                estado = "✓ YA LA TIENES"
+            else:
+                estado = "FALTA"
             t.append(f"[{estado}] Escena {escena['numero']}")
-            t.append(f"   Guardar como: {carpeta / (nombre + '.png')}")
+            t.append(f"   Guardar imagen como: {mostrar(carpeta / (nombre + '.png'))}")
+            t.append(f"   (o clip animado como: {mostrar(carpeta_clips / (nombre + '.mp4'))})")
             if escena["personajes"]:
                 t.append(f"   Adjunta antes la ficha de: {', '.join(escena['personajes'])}")
             dicho = " / ".join(f"{l['habla']}: {l['texto']}" for l in escena["lineas"])
@@ -189,24 +217,37 @@ def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: P
             t.append("---")
             t.append(prompt_escena(guion, escena, proporcion, con_referencias=bool(escena["personajes"])))
             t.append("---")
+            if escena.get("animacion"):
+                t.append(f"   Movimiento (para animarla en Flow/Kling): {escena['animacion']}")
             t.append("")
     destino.write_text("\n".join(t), encoding="utf-8")
 
 
-def imagenes_manuales(guion: dict, carpeta: Path) -> tuple[list[Path], list[str]]:
-    """Devuelve las imágenes encontradas y la lista de las que faltan."""
-    carpeta.mkdir(parents=True, exist_ok=True)
-    encontradas, faltan = [], []
+def imagenes_manuales(guion: dict, carpeta: Path, carpeta_clips: Path) -> tuple[list, dict, list[str]]:
+    """Devuelve (imagen o None por escena, clips por número de escena, nombres que faltan)."""
+    for c, que in ((carpeta, "las imágenes"), (carpeta_clips, "los clips de video (opcional)")):
+        c.mkdir(parents=True, exist_ok=True)
+        leeme = c / "LEEME.txt"
+        if not leeme.exists():
+            leeme.write_text(f"Sube aquí {que} de cada escena con el nombre 1, 2, 3... "
+                             "(o escena_01, escena_02...).\n", encoding="utf-8")
+    imagenes, clips, faltan = [], {}, []
     for escena in guion["escenas"]:
         nombre = f"escena_{escena['numero']:02d}"
-        ruta = buscar_imagen(carpeta, nombre)
-        if ruta:
-            encontradas.append(ruta)
-        else:
+        imagen, clip = buscar_imagen(carpeta, nombre), buscar_clip(carpeta_clips, nombre)
+        imagenes.append(imagen)
+        if clip:
+            clips[escena["numero"]] = clip
+        if not imagen and not clip:
             faltan.append(nombre)
-    return encontradas, faltan
+    return imagenes, clips, faltan
 
 
 def preparar_carpetas_fichas(guion: dict, carpeta_proyecto: Path, carpeta_serie: Path) -> None:
     for p in guion["personajes"]:
-        carpeta_ficha(p, carpeta_proyecto / "personajes", carpeta_serie / "personajes").mkdir(parents=True, exist_ok=True)
+        carpeta = carpeta_ficha(p, carpeta_proyecto / "personajes", carpeta_serie / "personajes")
+        carpeta.mkdir(parents=True, exist_ok=True)
+        leeme = carpeta / "LEEME.txt"
+        if not leeme.exists():
+            leeme.write_text("Sube aquí la ficha de cada personaje con su nombre en minúsculas, "
+                             "por ejemplo fresa.png\n", encoding="utf-8")

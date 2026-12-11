@@ -17,7 +17,7 @@ def animar_escenas(cfg: Config, guion: dict, imagenes: list[Path], carpeta: Path
     clips = {}
     for escena, imagen in zip(guion["escenas"], imagenes):
         numero = escena["numero"]
-        if escenas_elegidas and numero not in escenas_elegidas:
+        if (escenas_elegidas and numero not in escenas_elegidas) or imagen is None:
             continue
         ruta = carpeta / f"escena_{numero:02d}.mp4"
         clips[numero] = ruta

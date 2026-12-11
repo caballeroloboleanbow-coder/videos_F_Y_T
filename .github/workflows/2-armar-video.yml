@@ -1,0 +1,105 @@
+name: "2) Armar video"
+
+on:
+  workflow_dispatch:
+    inputs:
+      historia:
+        description: "La misma historia que pusiste en el paso 1"
+        required: true
+      serie:
+        description: "La misma serie del paso 1"
+        required: true
+        default: "biblicas"
+      formato:
+        description: "Formato"
+        type: choice
+        options: [vertical, horizontal, ambos]
+        default: vertical
+      voz:
+        description: "Voz (piper = gratis; manual = tus grabaciones; gemini = de pago)"
+        type: choice
+        options: [piper, manual, ninguna, gemini]
+        default: piper
+      musica:
+        description: "Música de fondo (opcional): ruta en el repositorio, ej.: musica/epica.mp3"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-escritura
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CARPETA_PROYECTOS: entradas
+      HISTORIA: ${{ inputs.historia }}
+      SERIE: ${{ inputs.serie }}
+      FORMATO: ${{ inputs.formato }}
+      VOZ: ${{ inputs.voz }}
+      MUSICA: ${{ inputs.musica }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar programas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-liberation > /dev/null
+          pip install -q -r requirements.txt
+
+      - name: Recordar las voces de Piper
+        uses: actions/cache@v4
+        with:
+          path: voces_piper
+          key: voces-piper-v1
+
+      - name: Armar el video
+        id: armar
+        run: |
+          EXTRA=()
+          if [ -n "$MUSICA" ]; then EXTRA=(--musica "$MUSICA"); fi
+          python crear_video.py "$HISTORIA" --serie "$SERIE" --formato "$FORMATO" --imagenes manual --voz "$VOZ" "${EXTRA[@]}"
+          echo "carpeta=entradas/$SERIE/$(python -c 'import os; from crear_video import nombre_carpeta; print(nombre_carpeta(os.environ["HISTORIA"]))')" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar el video para descargar (zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: ${{ steps.armar.outputs.carpeta }}/salida/
+
+      - name: Publicar el video (descarga directa)
+        id: publicar
+        run: |
+          CARPETA="${{ steps.armar.outputs.carpeta }}"
+          ETIQUETA="video-$(basename "$CARPETA")-${{ github.run_number }}"
+          TITULO="$(head -n 1 "$CARPETA/salida/publicacion.txt")"
+          gh release create "$ETIQUETA" "$CARPETA"/salida/*.mp4 "$CARPETA"/salida/*.srt "$CARPETA/salida/publicacion.txt" \
+            --title "$TITULO" --notes-file "$CARPETA/salida/publicacion.txt" --target "${{ github.sha }}"
+          echo "url=${{ github.server_url }}/${{ github.repository }}/releases/tag/$ETIQUETA" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar el avance de la serie
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add entradas series
+          git commit -q -m "Video: $HISTORIA ($SERIE)" || echo "Nada nuevo que guardar"
+          git pull -q --rebase && git push -q
+
+      - name: Enlace de descarga
+        run: |
+          {
+            echo "## 🎬 ¡Tu video está listo!"
+            echo "👉 [Abrir y descargar el video](${{ steps.publicar.outputs.url }})"
+            echo ""
+            echo "Ahí también están los subtítulos (.srt) y el texto para publicar."
+          } >> "$GITHUB_STEP_SUMMARY"

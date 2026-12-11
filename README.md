@@ -22,6 +22,55 @@ Resultado: un video **vertical 9:16** (TikTok, Reels, Shorts) y/o **horizontal 1
 
 ---
 
+## 📱 Desde la tableta, sin computadora (GitHub Actions)
+
+Puedes hacer todo desde el navegador de la tableta: GitHub ejecuta el programa en sus computadoras, gratis. Tú solo creas las imágenes (o clips) en la app de Gemini o Flow y las subes.
+
+> 💡 En la tableta, abre GitHub en el navegador (Chrome o Safari) y activa **"Sitio para computadoras"** / **"Solicitar sitio de escritorio"** en el menú del navegador. Así aparecen todos los botones.
+
+### Preparación (solo una vez)
+
+**A. Aprobar los cambios del programa.** Abre el pull request del programa en GitHub, baja hasta el final y presiona **Merge pull request** → **Confirm merge**. Hasta que no lo hagas, las acciones no aparecen.
+
+**B. Guardar tu clave de Gemini como secreto** (para que nadie la vea):
+1. En tu repositorio, entra a **Settings** (Configuración, la pestaña con un engranaje).
+2. En el menú de la izquierda: **Secrets and variables** → **Actions**.
+3. Presiona **New repository secret**.
+4. En *Name* escribe exactamente: `GEMINI_API_KEY`
+5. En *Secret* pega tu clave (la que empieza con `AIza...`, ver el paso 3 de la instalación).
+6. Presiona **Add secret**. ¡Listo!
+
+### Crear un episodio
+
+**Paso 1: el guion**
+1. Entra a la pestaña **Actions** de tu repositorio.
+2. A la izquierda, elige **1) Crear guion**.
+3. Presiona el botón **Run workflow** (a la derecha), llena los datos (historia, serie, escenas…) y presiona el botón verde **Run workflow**.
+4. Espera 1 o 2 minutos hasta que salga ✅. Entra a esa ejecución: abajo verás **enlaces directos** a las instrucciones de las imágenes, a la carpeta para subirlas y al guion por si quieres corregirlo.
+
+**Paso 2: las imágenes (o clips)**
+1. Abre el enlace de **Instrucciones para crear las imágenes**. Para cada personaje y escena hay un texto para copiar.
+2. En la app de **Gemini** pega cada texto y crea la imagen (para las escenas, adjunta antes la ficha del personaje con el botón **+**, así sale igual). Descarga cada imagen a tu galería.
+3. Cambia el nombre de las imágenes de las escenas a **1**, **2**, **3**… (en la app *Archivos* de la tableta: mantén presionado → *Cambiar nombre*).
+4. Abre el enlace **Sube aquí las imágenes**, elige tus imágenes y presiona **Commit changes**.
+   Las fichas de los personajes súbelas a su carpeta `personajes` con el nombre del personaje en minúsculas (por ejemplo `fresa.png`). Son opcionales, pero ayudan a que salgan iguales.
+
+**¿Escenas animadas?** Si animas una imagen en **Flow**, **Veo** o **Kling** (el texto de *Movimiento* de cada escena está en las instrucciones), sube el clip a la carpeta `clips_vertical` con el número de la escena (`1.mp4`, `2.mp4`…). Esa escena usará el clip en vez de la imagen. Cada archivo puede pesar hasta 25 MB.
+
+**Paso 3: armar el video**
+1. En **Actions**, elige **2) Armar video** → **Run workflow**.
+2. Pon **la misma historia y la misma serie** del paso 1. Voz: **piper** (gratis), **manual** (tus grabaciones) o **ninguna**.
+3. Espera unos minutos. Si falta alguna imagen, la ejecución sale con ❌ y te dice cuál falta: súbela y vuelve a ejecutar.
+4. Cuando salga ✅, entra a la ejecución y presiona **Abrir y descargar el video**. Ahí puedes ver o descargar el `.mp4` directo en la tableta, junto con el texto para publicar.
+
+**Música (opcional):** sube una canción libre de derechos a una carpeta `musica` del repositorio (*Add file* → *Upload files*) y escribe su ruta en el campo música, por ejemplo `musica/epica.mp3`.
+
+**Voz con tus grabaciones:** en el paso 1 elige voz **manual**. Te deja un guion para leer y una carpeta `voz_manual` donde subes tus audios grabados con la tableta (`1.m4a`, `2.m4a`…, uno por escena).
+
+> ℹ️ GitHub da 2000 minutos gratis al mes para estas acciones en repositorios privados. Cada video usa unos 5 minutos.
+
+---
+
 ## 📋 Lo que necesitas
 
 | Qué | Para qué | Precio |
@@ -133,9 +182,9 @@ El programa escribe el guion con tu clave gratuita, **tú creas las imágenes gr
 
 **1.** Ejecuta con `--imagenes manual`:
 ```
-python crear_video.py "David y Goliat" --imagenes manual --voz manual
+python crear_video.py "David y Goliat" --imagenes manual --voz piper
 ```
-Para no escribirlo siempre, pon `MODO_IMAGENES=manual` y `MODO_VOZ=manual` en tu `.env`.
+Para no escribirlo siempre, pon `MODO_IMAGENES=manual` y `MODO_VOZ=piper` en tu `.env`.
 
 **2.** El programa se detiene y te avisa qué falta. Abre el archivo `INSTRUCCIONES_IMAGENES.txt` que aparece en la carpeta del proyecto. Ahí tienes, en orden:
 - **Paso A, fichas de personajes:** un texto para pegar en <https://gemini.google.com> por cada personaje. Guarda cada imagen en la carpeta y con el nombre que dice (por ejemplo `personajes\david.png`).
@@ -144,9 +193,12 @@ Para no escribirlo siempre, pon `MODO_IMAGENES=manual` y `MODO_VOZ=manual` en tu
 **3.** Vuelve a ejecutar el mismo comando. Si ya están todas las imágenes, el programa arma el video. Si falta alguna, te dice cuál (el archivo de instrucciones marca con ✓ las que ya tienes).
 
 **¿Y la voz?**
+- `--voz piper` (gratis): voz automática con **Piper**, que funciona en tu computadora. Suena más robótica que la de Gemini, pero no cuesta nada. La primera vez descarga las voces (unos 60 MB cada una).
 - `--voz manual` (gratis): **grabas tu propia voz**. El programa crea `GUION_PARA_GRABAR.txt` con lo que debes decir en cada escena. Graba cada escena con el celular y guarda los audios en la carpeta `voz_manual` como `escena_01.mp3`, `escena_02.m4a`, etc.
 - `--voz ninguna` (gratis): video sin voz, solo con subtítulos y música (agrega `--musica`).
 - `--voz gemini`: voz con IA. **Necesita facturación activada**: con la clave gratuita Google no ofrece los modelos de voz (da error 404).
+
+Las escenas también se pueden llamar simplemente `1.png`, `2.jpg`… y las grabaciones `1.m4a`, `2.m4a`…
 
 Si te equivocas en una grabación, vuelve a grabar ese archivo con el mismo nombre y ejecuta otra vez: el programa usa la versión nueva.
 
@@ -190,7 +242,7 @@ Para ver todas las series que tienes: `python crear_video.py --listar-series`
 | Los dos formatos | `--formato ambos` |
 | Otra serie | `--serie chinas` |
 | Hacer yo las imágenes gratis en la app de Gemini | `--imagenes manual` |
-| Grabar mi propia voz / sin voz | `--voz manual` / `--voz ninguna` |
+| Voz gratis automática / mi propia voz / sin voz | `--voz piper` / `--voz manual` / `--voz ninguna` |
 | Más o menos escenas | `--escenas 10` |
 | Video más largo (en segundos) | `--segundos 90` |
 | Música de fondo | `--musica musica\epica.mp3` |
@@ -211,7 +263,7 @@ python crear_video.py "Daniel en el foso de los leones" --escenas 10 --formato a
 - **¿Un personaje sale mal en todas las escenas?** Borra su ficha (en la carpeta `personajes` del proyecto, o en `series\<serie>\personajes` si es un personaje fijo) y las imágenes de escenas, y ejecuta otra vez.
 - **¿No te gusta una frase de la voz?** Corrige la frase en `guion.json`. Luego, en la carpeta `voz`, borra `escena_03.wav`, `escena_03.json` y la carpeta `escena_03`, y ejecuta otra vez.
 - **"Falta la clave GEMINI_API_KEY"**: revisa que el archivo se llame exactamente `.env` y que la clave esté pegada sin espacios.
-- **Error 404 en la voz**: tu clave gratuita no incluye la voz con IA. Usa `--voz manual` o `--voz ninguna`, o activa la facturación.
+- **Error 404 en la voz**: tu clave gratuita no incluye la voz con IA. Usa `--voz piper`, `--voz manual` o `--voz ninguna`, o activa la facturación.
 - **"No encuentro FFmpeg"**: repite el paso 2 y cierra y abre la terminal.
 - **Error 429 o "RESOURCE_EXHAUSTED"**: llegaste al límite del nivel gratuito (espera unas horas o al día siguiente) o, si usas imágenes automáticas, falta activar la facturación (paso 3).
 
@@ -253,7 +305,7 @@ Precios aproximados de Google en diciembre de 2026, para un video de 1 minuto co
 | 10 imágenes en 2K (2 fichas + 8 escenas) | unos 1,00 USD |
 | Voz de Gemini | unos 0,05 USD |
 | **Total sin animación** | **alrededor de 1 USD** |
-| **Modo mixto** (`--imagenes manual` y `--voz manual` o `ninguna`) | **0 USD** (el guion entra en el nivel gratuito) |
+| **Modo mixto** (`--imagenes manual` y `--voz piper`, `manual` o `ninguna`) | **0 USD** (el guion entra en el nivel gratuito) |
 | Cada escena animada con IA (unos 8 segundos) | unos 0,50 USD o más |
 | Formato extra (`--formato ambos`) | +0,80 USD (se dibujan las escenas de nuevo en el otro formato) |
 
@@ -284,12 +336,16 @@ videos_ia/
   config.py               ← lee tu .env (clave y modelos)
   series.py               ← carga las series y recuerda los episodios anteriores
   guion.py                ← paso 1: guion con Gemini
-  voz.py                  ← paso 2: narrador o diálogos (Gemini TTS o ElevenLabs)
+  voz.py                  ← paso 2: narrador o diálogos (Gemini, Piper, ElevenLabs o tu voz)
+  piper_voz.py            ← voz gratis con Piper
   imagenes.py             ← paso 3: fichas de personajes y escenas (Nano Banana)
   animacion.py            ← opcional: clips animados (Gemini Omni)
   montaje.py              ← paso 4: video final con FFmpeg
   subtitulos.py           ← subtítulos sincronizados
   demo.py                 ← la prueba gratis sin IA
+pruebas/simulacion.py     ← prueba completa con Gemini simulado (no gasta)
+.github/workflows/        ← las acciones para usarlo desde la tableta
+entradas/                 ← episodios hechos con GitHub Actions (guion, tus imágenes y clips)
 ```
 
 Modelos usados por defecto (puedes cambiarlos en el `.env` sin tocar el código):

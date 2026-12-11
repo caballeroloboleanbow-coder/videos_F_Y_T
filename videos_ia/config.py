@@ -50,6 +50,11 @@ class Config:
     elevenlabs_voice_id: str = _env("ELEVENLABS_VOICE_ID", "")
     elevenlabs_modelo: str = _env("ELEVENLABS_MODELO", "eleven_multilingual_v2")
 
+    # Dónde se guardan los proyectos (en GitHub Actions se usa la carpeta "entradas")
+    carpeta_proyectos: Path = Path(_env("CARPETA_PROYECTOS", str(RAIZ / "proyectos")))
+    if not carpeta_proyectos.is_absolute():
+        carpeta_proyectos = RAIZ / carpeta_proyectos
+
     # Volumen de la música de fondo (0.0 a 1.0)
     volumen_musica: float = float(_env("VOLUMEN_MUSICA", "0.12"))
 
@@ -59,3 +64,11 @@ FORMATOS = {
     "vertical": (1080, 1920, "9:16"),
     "horizontal": (1920, 1080, "16:9"),
 }
+
+
+def mostrar(ruta: Path) -> str:
+    """Ruta corta y fácil de leer (relativa a la carpeta del programa), con / como separador."""
+    try:
+        return Path(ruta).resolve().relative_to(RAIZ).as_posix()
+    except ValueError:
+        return str(ruta)

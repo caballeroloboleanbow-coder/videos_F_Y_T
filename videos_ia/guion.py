@@ -20,7 +20,6 @@ def esquema(serie: dict) -> dict:
             "resumen": {"type": "string", "description": "Resumen de 2 o 3 frases de lo que pasa, para dar continuidad a próximos episodios"},
             "personajes": {
                 "type": "array",
-                "maxItems": 6,
                 "items": {
                     "type": "object",
                     "properties": {
@@ -29,22 +28,18 @@ def esquema(serie: dict) -> dict:
                             "type": "string",
                             "description": "Ficha fija en inglés: edad, cara, pelo, piel o textura, contextura, ropa y colores exactos",
                         },
-                        "voz": {"type": "string", "enum": VOCES, "description": "Voz que mejor le queda al personaje"},
+                        "voz": {"type": "string", "description": "Una voz de esta lista que le quede al personaje: " + ", ".join(VOCES)},
                     },
                     "required": ["nombre", "descripcion_visual", "voz"],
                 },
             },
             "escenas": {
                 "type": "array",
-                "minItems": 3,
-                "maxItems": 20,
                 "items": {
                     "type": "object",
                     "properties": {
                         "lineas": {
                             "type": "array",
-                            "minItems": 1,
-                            "maxItems": 6,
                             "items": {
                                 "type": "object",
                                 "properties": {
@@ -60,7 +55,7 @@ def esquema(serie: dict) -> dict:
                             "description": "Qué se ve, en inglés: lugar, acción, encuadre, luz, emoción. Sin texto en la imagen",
                         },
                         "personajes": {"type": "array", "items": {"type": "string"}, "description": "Personajes que se ven en la escena"},
-                        "movimiento_camara": {"type": "string", "enum": ["acercar", "alejar", "izquierda", "derecha"]},
+                        "movimiento_camara": {"type": "string", "description": "acercar, alejar, izquierda o derecha"},
                         "animacion": {
                             "type": "string",
                             "description": "En inglés: cómo se moverían los personajes y la cámara si se anima la escena (5-8 s)",
@@ -118,11 +113,37 @@ def escribir_guion(cfg: Config, serie: dict, historia: str, escenas: int, segund
             response_format={"type": "text", "mime_type": "application/json", "schema": esquema(serie)},
         )
 
-    respuesta = con_reintentos(pedir, "escribir el guion")
-    guion = json.loads(respuesta.output_text)
+    try:
+        respuesta = con_reintentos(pedir, "escribir el guion")
+        texto = respuesta.output_text
+    except Exception as error:  # noqa: BLE001
+        if "400" not in str(error):
+            raise
+        # Algunas claves/modelos rechazan el esquema por complejo: se pide el JSON solo con instrucciones
+        print("   ⚠ Google rechazó el formato estricto; lo pido de otra manera…")
+        ejemplo = json.dumps(esquema(serie), ensure_ascii=False)
+
+        def pedir_simple():
+            return cliente.interactions.create(
+                model=cfg.modelo_texto,
+                input=(prompt + "\n\nResponde SOLO con un objeto JSON válido (sin ``` ni texto extra) que siga "
+                       "este esquema JSON:\n" + ejemplo),
+                response_format={"type": "text", "mime_type": "application/json"},
+            )
+
+        texto = con_reintentos(pedir_simple, "escribir el guion").output_text
+    guion = json.loads(_limpiar_json(texto))
     validar_guion(guion, serie)
     destino.write_text(json.dumps(guion, ensure_ascii=False, indent=2), encoding="utf-8")
     return guion
+
+
+def _limpiar_json(texto: str) -> str:
+    texto = texto.strip()
+    if texto.startswith("```"):
+        texto = texto.split("\n", 1)[1].rsplit("```", 1)[0]
+    inicio, fin = texto.find("{"), texto.rfind("}")
+    return texto[inicio:fin + 1] if inicio >= 0 else texto
 
 
 def validar_guion(guion: dict, serie: dict) -> None:
@@ -151,7 +172,8 @@ def validar_guion(guion: dict, serie: dict) -> None:
             linea.setdefault("emocion", "")
         escena["lineas"] = [l for l in escena["lineas"] if l.get("texto", "").strip()]
         escena["personajes"] = [n for n in escena.get("personajes", []) if n in personajes]
-        escena.setdefault("movimiento_camara", "acercar")
+        if escena.get("movimiento_camara") not in ("acercar", "alejar", "izquierda", "derecha"):
+            escena["movimiento_camara"] = "acercar"
         escena.setdefault("animacion", "")
 
 
