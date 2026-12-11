@@ -178,7 +178,7 @@ def crear_voces(cfg: Config, serie: dict, guion: dict, carpeta: Path, demo: bool
         return _voces_ia(cfg, serie, guion, carpeta, demo)
     except Exception as error:  # noqa: BLE001
         raise RuntimeError(
-            f"{error}\n\nSi la voz de Gemini no funciona con tu clave gratuita, puedes:\n"
+            f"{error}\n\nLa voz con IA necesita facturación activada (con la clave gratuita da error 404). Gratis puedes:\n"
             "  • grabar tu propia voz:      agrega --voz manual\n"
             "  • hacer el video sin voz:    agrega --voz ninguna  (solo subtítulos y música)"
         ) from error
