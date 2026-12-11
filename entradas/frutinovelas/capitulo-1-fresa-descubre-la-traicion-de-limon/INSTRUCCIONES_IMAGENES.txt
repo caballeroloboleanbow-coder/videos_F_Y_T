@@ -60,7 +60,7 @@ Character reference sheet of the character Limón. a glossy bright yellow lemon 
 
 PASO B: ESCENAS EN FORMATO VERTICAL (9:16)
 ----------------------------------------------------------------------
-[FALTA] Escena 1
+[✓ YA LA TIENES] Escena 1
    Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_01.png
    (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_01.mp4)
    Adjunta antes la ficha de: Fresa, Plátano, Limón
@@ -70,7 +70,7 @@ Create one scene of an animated short film. Scene: Kitchen fruit bowl on marble 
 ---
    Movimiento (para animarla en Flow/Kling): Fresa enters quickly from the left, trembling in shock as Plátano quickly jumps away from Limón.
 
-[FALTA] Escena 2
+[✓ YA LA TIENES] Escena 2
    Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_02.png
    (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_02.mp4)
    Adjunta antes la ficha de: Plátano
@@ -80,7 +80,7 @@ Create one scene of an animated short film. Scene: Close-up on Plátano looking 
 ---
    Movimiento (para animarla en Flow/Kling): Plátano nervously adjusts his bow tie with his eyes darting frantically side to side.
 
-[FALTA] Escena 3
+[✓ YA LA TIENES] Escena 3
    Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_03.png
    (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_03.mp4)
    Adjunta antes la ficha de: Limón
@@ -90,7 +90,7 @@ Create one scene of an animated short film. Scene: Medium close-up of Limón gri
 ---
    Movimiento (para animarla en Flow/Kling): Limón tilts her head smoothly, flashing a venomous grin and touching her tiny pearl earring.
 
-[FALTA] Escena 4
+[✓ YA LA TIENES] Escena 4
    Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_04.png
    (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_04.mp4)
    Adjunta antes la ficha de: Fresa
@@ -100,7 +100,7 @@ Create one scene of an animated short film. Scene: Dramatic close-up of Fresa cl
 ---
    Movimiento (para animarla en Flow/Kling): Tears of red juice roll down Fresa's cheeks as she shudders with intense heartbreak.
 
-[FALTA] Escena 5
+[✓ YA LA TIENES] Escena 5
    Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_05.png
    (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_05.mp4)
    Adjunta antes la ficha de: Limón, Plátano
@@ -110,7 +110,7 @@ Create one scene of an animated short film. Scene: Two-shot of Limón stepping f
 ---
    Movimiento (para animarla en Flow/Kling): Limón steps forward proudly as Plátano bends backwards awkwardly, looking cowardly.
 
-[FALTA] Escena 6
+[✓ YA LA TIENES] Escena 6
    Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_06.png
    (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_06.mp4)
    Adjunta antes la ficha de: Plátano
@@ -120,7 +120,7 @@ Create one scene of an animated short film. Scene: Low angle of Plátano kneelin
 ---
    Movimiento (para animarla en Flow/Kling): Plátano slides to his knees dramatically extending his peel arms forward in desperation.
 
-[FALTA] Escena 7
+[✓ YA LA TIENES] Escena 7
    Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_07.png
    (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_07.mp4)
    Adjunta antes la ficha de: Limón, Fresa
@@ -130,7 +130,7 @@ Create one scene of an animated short film. Scene: Ominous high-contrast shot wi
 ---
    Movimiento (para animarla en Flow/Kling): Limón points ominously toward the background shadow of a kitchen blender while Fresa covers her mouth in sheer horror.
 
-[FALTA] Escena 8
+[✓ YA LA TIENES] Escena 8
    Guardar imagen como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/imagenes_vertical/escena_08.png
    (o clip animado como: entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_08.mp4)
    Adjunta antes la ficha de: Fresa, Limón
