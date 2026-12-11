@@ -1,0 +1,12 @@
+# Claves secretas: NUNCA subir a GitHub
+.env
+
+# Videos, imágenes y audios generados (pesan mucho)
+proyectos/
+musica/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
