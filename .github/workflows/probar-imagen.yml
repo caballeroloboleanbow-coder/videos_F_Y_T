@@ -14,7 +14,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q google-genai python-dotenv pillow requests
-      - run: python pruebas/probar_imagen.py
+      - run: python -u pruebas/probar_imagen.py
+        timeout-minutes: 4
       - uses: actions/upload-artifact@v4
         if: success()
         with:
