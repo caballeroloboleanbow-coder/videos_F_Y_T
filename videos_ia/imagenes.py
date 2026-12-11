@@ -11,6 +11,7 @@ import unicodedata
 from pathlib import Path
 
 from .config import Config, mostrar
+from .guion import NARRADOR
 from .gemini import con_reintentos, crear_cliente, decodificar, imagen_a_parte
 
 EXTENSIONES = (".png", ".jpg", ".jpeg", ".webp")
@@ -174,6 +175,26 @@ def prompt_animacion(guion: dict, escena: dict) -> str:
             "Smooth cinematic motion, no text, no subtitles.")
 
 
+def prompt_flow(guion: dict, escena: dict) -> str:
+    """Prompt para Flow/Veo con el movimiento y los diálogos exactos en español, para que el clip ya hable."""
+    partes = [prompt_animacion(guion, escena)]
+    dialogos = []
+    for linea in escena.get("lineas", []):
+        texto = linea.get("texto", "").strip()
+        if not texto:
+            continue
+        emocion = linea.get("emocion", "").strip()
+        como = f" (emotion: {emocion})" if emocion else ""
+        if linea.get("habla", NARRADOR) == NARRADOR:
+            dialogos.append(f'A narrator voice-over says in Spanish{como}: "{texto}"')
+        else:
+            dialogos.append(f'{linea["habla"]} says in Spanish{como}: "{texto}"')
+    if dialogos:
+        partes.append("Audio: " + " Then ".join(dialogos) + " Natural Latin American Spanish voices, "
+                      "lip-sync, no background music.")
+    return " ".join(partes)
+
+
 def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: Path,
                            formatos: dict[str, str], destino: Path) -> None:
     """Escribe un archivo con los prompts, en orden, y dónde guardar cada imagen.
@@ -202,13 +223,16 @@ def escribir_instrucciones(guion: dict, carpeta_proyecto: Path, carpeta_serie: P
         t.append("-" * 70)
         t.append("En Flow elige «Imagen a video» (Frames to video), sube la imagen de la escena, pega el texto")
         t.append(f"de abajo y guarda el clip en la carpeta clips_{primer_formato} con el número de la escena.")
+        t.append("El texto ya trae los diálogos exactos en español: Flow los dice con voz natural y el programa")
+        t.append("usa el sonido del clip en esa escena (no le pone la voz de Piper encima). Los subtítulos salen")
+        t.append("del guion. Flow hace clips de 8 segundos: si un diálogo no cabe, pide «más lento» o córtalo.")
         for escena in destacadas:
             carpeta_clips = carpeta_proyecto / f"clips_{primer_formato}"
             nombre = f"escena_{escena['numero']:02d}"
             hecho = "✓ YA TIENES CLIP" if buscar_clip(carpeta_clips, nombre) else "pendiente"
             t.append(f"[{hecho}] Escena {escena['numero']} → guardar como {mostrar(carpeta_clips / (nombre + '.mp4'))}")
             t.append("---")
-            t.append(prompt_animacion(guion, escena))
+            t.append(prompt_flow(guion, escena))
             t.append("---")
         t.append("")
     t.append("Consejos: si una imagen no te gusta, pide «otra versión» en el mismo chat. Si un personaje")

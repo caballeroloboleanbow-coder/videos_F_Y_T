@@ -63,7 +63,7 @@ En vez de crear las imágenes una por una en la app de Gemini, Colab puede dibuj
 
 **Combinar Colab + Gemini + Flow (recomendado):**
 - **¿No te gustó una imagen de Colab?** Dos opciones: escribe su número en *escenas a rehacer* (por ejemplo `3,5`) y vuelve a ejecutar el cuaderno (cambia la *semilla* para otra versión), o hazla tú en Gemini y súbela con el mismo número (`3.png`). Las imágenes que subes tú **nunca** se sobrescriben.
-- **Escenas animadas:** en `INSTRUCCIONES_IMAGENES.txt`, la sección ⭐ te dice qué 2 o 3 escenas conviene animar en Flow y trae el texto de movimiento listo para pegar. Sube cada clip a `clips_vertical` con el número de la escena. Esa escena usará el clip; si el clip es más corto que la voz, se queda quieto en su último cuadro.
+- **Escenas animadas:** en `INSTRUCCIONES_IMAGENES.txt`, la sección ⭐ te dice qué 2 o 3 escenas conviene animar en Flow y trae el texto de movimiento listo para pegar. Sube cada clip a `clips_vertical` con el número de la escena. El texto ya trae los diálogos exactos en español, con quién habla y con qué emoción, para que Flow los diga con voz natural. Si el clip trae sonido, el programa usa **el sonido del clip** en esa escena y no le pone la voz de Piper encima; los subtítulos salen del guion. Si el clip es mudo (por ejemplo, de Kling), se usa la voz de Piper, y si el clip es más corto que la voz se queda quieto en su último cuadro.
 - Después ejecuta **2) Armar video** otra vez para tener la versión final.
 
 > Si Colab dice que el modelo necesita permiso (error 401), crea una cuenta gratis en <https://huggingface.co>, acepta las condiciones del modelo FLUX.2-klein-4B y guarda tu token de Hugging Face como secreto `HF_TOKEN` en Colab.
