@@ -16,17 +16,20 @@ Si una escena tiene clip, se usa el clip; si no, la imagen con movimiento suave.
 ----------------------------------------------------------------------
 En Flow elige «Imagen a video» (Frames to video), sube la imagen de la escena, pega el texto
 de abajo y guarda el clip en la carpeta clips_vertical con el número de la escena.
+El texto ya trae los diálogos exactos en español: Flow los dice con voz natural y el programa
+usa el sonido del clip en esa escena (no le pone la voz de Piper encima). Los subtítulos salen
+del guion. Flow hace clips de 8 segundos: si un diálogo no cabe, pide «más lento» o córtalo.
 [pendiente] Escena 1 → guardar como entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_01.mp4
 ---
-Fresa enters quickly from the left, trembling in shock as Plátano quickly jumps away from Limón. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles.
+Fresa enters quickly from the left, trembling in shock as Plátano quickly jumps away from Limón. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles. Audio: A narrator voice-over says in Spanish (emotion: dramática): "¡El dulce amor puede pudrirse en un solo segundo!" Then Fresa says in Spanish (emotion: furiosa): "¡¿Plátano?! ¡¿Qué hace tu cáscara pegada a Limón?!" Natural Latin American Spanish voices, lip-sync, no background music.
 ---
 [pendiente] Escena 5 → guardar como entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_05.mp4
 ---
-Limón steps forward proudly as Plátano bends backwards awkwardly, looking cowardly. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles.
+Limón steps forward proudly as Plátano bends backwards awkwardly, looking cowardly. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles. Audio: Limón says in Spanish (emotion: fría): "Solo te usé para acercarme a él. ¡Ahora este frutero de cristal nos pertenece!" Natural Latin American Spanish voices, lip-sync, no background music.
 ---
 [pendiente] Escena 7 → guardar como entradas/frutinovelas/capitulo-1-fresa-descubre-la-traicion-de-limon/clips_vertical/escena_07.mp4
 ---
-Limón points ominously toward the background shadow of a kitchen blender while Fresa covers her mouth in sheer horror. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles.
+Limón points ominously toward the background shadow of a kitchen blender while Fresa covers her mouth in sheer horror. Keep the characters, faces, colors and art style exactly as in the image. Smooth cinematic motion, no text, no subtitles. Audio: Limón says in Spanish (emotion: malévola): "Demasiado tarde. Mañana por la mañana, Fresa... ¡tú serás la primera en ir al licuado!" Then Fresa says in Spanish (emotion: aterrorizada): "¡No! ¡A la licuadora no!" Natural Latin American Spanish voices, lip-sync, no background music.
 ---
 
 Consejos: si una imagen no te gusta, pide «otra versión» en el mismo chat. Si un personaje
