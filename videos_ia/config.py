@@ -35,14 +35,6 @@ class Config:
     modelo_voz: str = _env("MODELO_VOZ", "gemini-3.8-flash-tts")
     modelo_video: str = _env("MODELO_VIDEO", "gemini-omni-1.1-flash")
 
-    # Voz del narrador (una de las 30 voces de Gemini: Charon, Kore, Orus, Puck...)
-    voz: str = _env("VOZ_NARRADOR", "Charon")
-    estilo_voz: str = _env(
-        "ESTILO_VOZ",
-        "Narra en español latinoamericano neutro, con voz cálida, pausada y "
-        "emocionante, como un cuentacuentos que relata una historia bíblica",
-    )
-
     # Calidad de las imágenes: 1K, 2K o 4K
     tamano_imagen: str = _env("TAMANO_IMAGEN", "2K")
     # Resolución de los clips animados (Gemini Omni): 360p, 720p o 1080p

@@ -1,5 +1,6 @@
 """Paso 4: montar el video final con FFmpeg (movimiento de cámara, voz, subtítulos y música)."""
 
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -44,14 +45,17 @@ def _movimiento(tipo: str, cuadros: int) -> str:
     return f"z='1+0.18*on/{n}':x='{centro_x}':y='{centro_y}'"  # acercar
 
 
-def montar_escena(imagen: Path, audio: Path, clip: Path | None, texto: str, movimiento: str,
+def montar_escena(imagen: Path, audio: Path, clip: Path | None, movimiento: str,
                   ancho: int, alto: int, carpeta: Path, numero: int) -> tuple[Path, list, float]:
     carpeta.mkdir(parents=True, exist_ok=True)
     voz = duracion(audio)
     total = voz + PAUSA_FINAL
     cuadros = int(round(total * FPS))
 
-    lineas = subtitulos.tiempos(texto, voz, vertical=alto > ancho)
+    lineas = []
+    for marca in json.loads(audio.with_suffix(".json").read_text(encoding="utf-8")):
+        for a, b, t in subtitulos.tiempos(marca["texto"], marca["fin"] - marca["inicio"], vertical=alto > ancho):
+            lineas.append((a + marca["inicio"], b + marca["inicio"], t))
     nombre_ass = f"escena_{numero:02d}.ass"
     subtitulos.escribir_ass(lineas, ancho, alto, carpeta / nombre_ass)
 
@@ -112,7 +116,7 @@ def montar_video(guion: dict, imagenes: list[Path], audios: list[Path], clips: d
         numero = escena["numero"]
         print(f"   … montando escena {numero}/{len(guion['escenas'])}")
         parte, lineas, total = montar_escena(
-            imagen, audio, clips.get(numero), escena["narracion"], escena["movimiento_camara"],
+            imagen, audio, clips.get(numero), escena["movimiento_camara"],
             ancho, alto, carpeta_trabajo, numero,
         )
         partes.append(parte)

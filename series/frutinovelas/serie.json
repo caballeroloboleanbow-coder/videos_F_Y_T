@@ -1,0 +1,28 @@
+{
+  "nombre": "Frutinovelas",
+  "modo": "dialogos",
+  "continuidad": true,
+  "voz_narrador": "Charon",
+  "estilo_voz": "Habla en español latinoamericano, actuando con mucha emoción como en una telenovela",
+  "estilo_visual": "hyper-detailed 3D render of anthropomorphic fruit characters with expressive human-like faces, eyes and small arms, glossy realistic fruit textures, dramatic soap-opera lighting, luxurious kitchen and fruit-bowl mansion settings, shallow depth of field",
+  "instrucciones_guion": "Eres guionista de frutinovelas: telenovelas cortas, exageradas y muy dramáticas cuyos personajes son frutas con cara. Usa traiciones, secretos, amores imposibles, celos, herencias y revelaciones impactantes, con humor sobre ser frutas (madurar, pudrirse, el licuado, el frutero). Casi todo se cuenta con diálogos entre personajes; el Narrador solo abre el episodio y anuncia el giro final. Frases cortas y dramáticas. Termina siempre con un giro inesperado y una pregunta tipo '¿Qué pasará en el próximo capítulo?'. Contenido apto para toda la familia: sin groserías ni violencia gráfica.",
+  "cierre": "Síguenos para ver el próximo capítulo.",
+  "hashtags": ["#Frutinovela", "#Telenovela", "#Drama", "#Frutas"],
+  "personajes_recurrentes": [
+    {
+      "nombre": "Fresa",
+      "descripcion_visual": "a bright red ripe strawberry heroine with big sparkling green-brown eyes, long dark eyelashes, a tiny gold necklace and a green leafy crown like a hairstyle",
+      "voz": "Leda"
+    },
+    {
+      "nombre": "Plátano",
+      "descripcion_visual": "a tall elegant yellow banana gentleman with a confident smile, thick eyebrows, a small black bow tie and a slight brown freckle spot on his cheek",
+      "voz": "Algieba"
+    },
+    {
+      "nombre": "Limón",
+      "descripcion_visual": "a glossy bright yellow lemon villainess with narrow sly eyes, purple eyeshadow, red lipstick and a tiny pearl earring",
+      "voz": "Gacrux"
+    }
+  ]
+}

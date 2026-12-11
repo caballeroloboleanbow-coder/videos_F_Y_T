@@ -3,22 +3,30 @@
 Sirve para comprobar que Python y FFmpeg están bien instalados antes de gastar dinero.
 """
 
-import subprocess
 from pathlib import Path
 
+def _narra(texto):
+    return [{"habla": "Narrador", "texto": texto, "emocion": ""}]
+
+
 GUION_DEMO = {
-    "titulo": "David y Goliat (demo)",
-    "referencia_biblica": "1 Samuel 17",
-    "estilo_visual": "demo",
-    "personajes": [],
+    "titulo": "Video de prueba",
+    "referencia": "demo",
+    "resumen": "",
+    "personajes": [
+        {"nombre": "Fresa", "descripcion_visual": "", "voz": "Leda"},
+        {"nombre": "Limón", "descripcion_visual": "", "voz": "Gacrux"},
+    ],
     "escenas": [
-        {"narracion": "¿Puede un joven pastor vencer a un gigante? Esta es la historia de David y Goliat.",
+        {"lineas": _narra("¿Puede un joven pastor vencer a un gigante? Esta es la historia de David y Goliat."),
          "descripcion_visual": "", "personajes": [], "movimiento_camara": "acercar", "animacion": ""},
-        {"narracion": "Goliat, un guerrero enorme, desafiaba cada día al ejército de Israel. Todos tenían miedo.",
+        {"lineas": _narra("Goliat desafiaba cada día al ejército de Israel. Todos tenían miedo."),
          "descripcion_visual": "", "personajes": [], "movimiento_camara": "izquierda", "animacion": ""},
-        {"narracion": "Pero David confiaba en Dios. Tomó su honda y cinco piedras lisas del arroyo.",
-         "descripcion_visual": "", "personajes": [], "movimiento_camara": "derecha", "animacion": ""},
-        {"narracion": "Con una sola piedra, el gigante cayó. La fe en Dios es más fuerte que cualquier gigante.",
+        {"lineas": [
+            {"habla": "Fresa", "texto": "¡No puede ser, Limón! ¿Tú me robaste el frutero?", "emocion": "furiosa"},
+            {"habla": "Limón", "texto": "Ay, Fresita... siempre fuiste demasiado dulce.", "emocion": "burlona"},
+         ], "descripcion_visual": "", "personajes": [], "movimiento_camara": "derecha", "animacion": ""},
+        {"lineas": _narra("¿Qué pasará en el próximo capítulo? Esto fue solo una prueba."),
          "descripcion_visual": "", "personajes": [], "movimiento_camara": "alejar", "animacion": ""},
     ],
     "descripcion_redes": "Video de prueba.",
@@ -53,20 +61,4 @@ def crear_imagenes(guion: dict, carpeta: Path, ancho: int, alto: int) -> list[Pa
                        fill=(255, 240, 200))
         dibujo.text((40, 40), f"ESCENA {escena['numero']}", fill=(255, 255, 255), font_size=lado // 12)
         img.save(ruta)
-    return rutas
-
-
-def crear_audios(guion: dict, carpeta: Path) -> list[Path]:
-    """Un tono suave con la duración aproximada de la narración (2,5 palabras por segundo)."""
-    carpeta.mkdir(parents=True, exist_ok=True)
-    rutas = []
-    for escena in guion["escenas"]:
-        ruta = carpeta / f"escena_{escena['numero']:02d}.wav"
-        rutas.append(ruta)
-        if ruta.exists():
-            continue
-        segundos = max(len(escena["narracion"].split()) / 2.5, 2)
-        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
-                        "-i", f"sine=frequency={300 + 60 * escena['numero']}:duration={segundos:.2f}",
-                        "-af", "volume=0.15", "-ar", "24000", "-ac", "1", str(ruta)], check=True)
     return rutas

@@ -10,3 +10,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Fichas de personajes y episodios que se generan para cada serie
+series/*/personajes/
+series/*/episodios.json

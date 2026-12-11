@@ -26,7 +26,7 @@ def animar_escenas(cfg: Config, guion: dict, imagenes: list[Path], carpeta: Path
             continue
         cliente = cliente or crear_cliente(cfg)
         prompt = (
-            f"Animate this image as a scene of an animated Bible story film. {escena['animacion']} "
+            f"Animate this image as a scene of an animated short film. {escena['animacion']} "
             "Keep the characters, faces, clothes and art style exactly as in the image. "
             "Smooth cinematic camera movement. No text, no subtitles, no dialogue, no music."
         )

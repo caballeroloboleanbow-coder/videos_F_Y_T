@@ -1,0 +1,11 @@
+{
+  "nombre": "Historias bíblicas animadas",
+  "modo": "narrador",
+  "voz_narrador": "Charon",
+  "estilo_voz": "Narra en español latinoamericano neutro, con voz cálida, pausada y emocionante, como un cuentacuentos",
+  "estilo_visual": "cinematic 3D animated film style, Pixar-like, warm golden light, rich detail, epic biblical setting in the ancient Middle East",
+  "instrucciones_guion": "Eres guionista de videos cortos animados de historias bíblicas. Sé fiel al texto bíblico y no inventes hechos; indica la referencia bíblica (libro y capítulos) en el campo referencia. Lenguaje sencillo y emocionante, apto para toda la familia. Termina con una enseñanza breve. Representa a Dios con luz, nubes o voz, nunca como una persona. Violencia sin sangre ni detalles gráficos.",
+  "cierre": "Sigue el canal para más historias de la Biblia.",
+  "hashtags": ["#Biblia", "#HistoriasBiblicas", "#Fe", "#Dios"],
+  "personajes_recurrentes": []
+}

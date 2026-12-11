@@ -34,20 +34,25 @@ def _generar(cliente, cfg: Config, partes: list, proporcion: str, destino: Path,
     destino.write_bytes(decodificar(imagen.data))
 
 
-def crear_fichas_personajes(cfg: Config, guion: dict, carpeta: Path) -> dict[str, Path]:
-    """Una imagen de referencia por personaje. Así cada escena los dibuja igual."""
-    carpeta.mkdir(parents=True, exist_ok=True)
+def crear_fichas_personajes(cfg: Config, guion: dict, carpeta: Path, carpeta_serie: Path) -> dict[str, Path]:
+    """Una imagen de referencia por personaje. Así cada escena los dibuja igual.
+
+    Los personajes fijos de la serie se guardan en series/<serie>/personajes/ y se
+    reutilizan en todos los episodios.
+    """
     cliente = None
     fichas = {}
     for personaje in guion["personajes"]:
-        ruta = carpeta / f"{_nombre_archivo(personaje['nombre'])}.png"
+        destino = carpeta_serie if personaje.get("recurrente") else carpeta
+        destino.mkdir(parents=True, exist_ok=True)
+        ruta = destino / f"{_nombre_archivo(personaje['nombre'])}.png"
         fichas[personaje["nombre"]] = ruta
         if ruta.exists():
             print(f"   ✓ ficha de {personaje['nombre']} (ya existía)")
             continue
         cliente = cliente or crear_cliente(cfg)
         prompt = (
-            f"Character reference sheet of {personaje['nombre']} from the Bible. "
+            f"Character reference sheet of the character {personaje['nombre']}. "
             f"{personaje['descripcion_visual']}. Full body, front view and three-quarter view side by side, "
             f"neutral expression, plain light background, no text, no labels. Art style: {guion['estilo_visual']}."
         )
@@ -83,7 +88,7 @@ def crear_imagenes_escenas(cfg: Config, guion: dict, fichas: dict[str, Path], ca
         partes.append({
             "type": "text",
             "text": (
-                f"Create one scene of an animated Bible story film. Scene: {escena['descripcion_visual']} "
+                f"Create one scene of an animated short film. Scene: {escena['descripcion_visual']} "
                 f"{consistencia}Art style: {guion['estilo_visual']}. {encuadre}. "
                 "Highly detailed, cinematic lighting, no text, no letters, no watermark."
             ),

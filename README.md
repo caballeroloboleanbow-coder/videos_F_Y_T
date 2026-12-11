@@ -1,12 +1,22 @@
-# 🎬 Videos animados de historias bíblicas (TikTok, Reels y YouTube)
+# 🎬 Series de videos animados para TikTok, Reels y YouTube
 
-Escribes el nombre de una historia, por ejemplo **"David y Goliat"**, y el programa hace todo solo:
+Eliges una **serie** y escribes de qué trata el episodio. El programa hace todo solo:
 
-1. ✍️ **Guion**: Gemini escribe la narración en español, la divide en escenas y crea una **ficha fija de cada personaje**.
-2. 🎨 **Imágenes**: Nano Banana dibuja primero a cada personaje y luego cada escena usando esas fichas, para que David se vea **igual en todo el video**.
-3. 🎙️ **Voz**: la voz de Gemini narra cada escena (o ElevenLabs, si lo prefieres).
+1. ✍️ **Guion**: Gemini escribe la historia en español con el tono de la serie, la divide en escenas y crea una **ficha fija de cada personaje**.
+2. 🎨 **Imágenes**: Nano Banana dibuja primero a cada personaje y luego cada escena usando esas fichas, para que los personajes se vean **iguales en todo el video** (y en todos los episodios).
+3. 🎙️ **Voces**: un narrador, o diálogos donde **cada personaje tiene su propia voz** y actúa con emoción.
 4. 🎥 **Montaje**: FFmpeg arma el video con movimiento de cámara suave, fundidos, subtítulos grandes y música opcional.
 5. ✨ **Animación con IA (opcional)**: Gemini Omni puede convertir algunas escenas en clips animados de verdad.
+
+Vienen tres series listas para usar:
+
+| Serie | Nombre para el comando | Cómo es |
+|---|---|---|
+| 📖 Historias bíblicas | `biblicas` *(la que se usa si no eliges otra)* | Narrador cálido, estilo película 3D, fiel a la Biblia |
+| 🏮 Leyendas y fábulas chinas | `chinas` | Narrador sabio, estilo 3D con pintura china en tinta, moraleja final |
+| 🍓 Frutinovelas | `frutinovelas` | Telenovela dramática con frutas que hablan, diálogos con voces distintas, final con suspenso y episodios que continúan la historia |
+
+Y puedes **crear tus propias series** sin programar (ver más abajo).
 
 Resultado: un video **vertical 9:16** (TikTok, Reels, Shorts) y/o **horizontal 16:9** (YouTube), más un texto con título, descripción y hashtags listo para publicar.
 
@@ -104,7 +114,7 @@ Antes de gastar un centavo, prueba que todo funciona:
 ```
 python crear_video.py --demo
 ```
-Crea un video de prueba con colores y tonos (sin IA) en `proyectos\demo\salida\`. Si lo puedes abrir, ¡la instalación está lista! 🎉
+Crea un video de prueba con colores y tonos (sin IA) en `proyectos\biblicas\demo\salida\`. Si lo puedes abrir, ¡la instalación está lista! 🎉
 
 ---
 
@@ -122,13 +132,30 @@ Cada vez que abras una terminal nueva, primero activa el entorno (dentro de la c
 ```
 python crear_video.py "David y Goliat" --solo-guion
 ```
-Abre `proyectos\david-y-goliat\guion.json` con el Bloc de notas. Puedes cambiar cualquier frase de la narración (`"narracion"`) o la descripción de una escena. Guarda.
+Abre `proyectos\biblicas\david-y-goliat\guion.json` con el Bloc de notas. Puedes cambiar cualquier frase (lo que está en `"texto"`), quién la dice (`"habla"`), la emoción o la descripción de una escena. Guarda.
 
 **2. Crea el video**
 ```
 python crear_video.py "David y Goliat"
 ```
-Al terminar, tu video está en `proyectos\david-y-goliat\salida\`.
+Al terminar, tu video está en `proyectos\biblicas\david-y-goliat\salida\`.
+
+### Usar otra serie
+
+Agrega `--serie` y el nombre de la serie:
+```
+python crear_video.py "La leyenda de la Serpiente Blanca" --serie chinas
+python crear_video.py "El Rey Mono desafía al cielo" --serie chinas
+```
+
+**Frutinovelas:** escribe el capítulo y una idea de lo que pasa. Cada capítulo recuerda lo que pasó en los anteriores, así la historia continúa:
+```
+python crear_video.py "Capítulo 1: Fresa descubre que Limón le robó a su novio Plátano" --serie frutinovelas
+python crear_video.py "Capítulo 2: Plátano tiene un secreto que nadie imagina" --serie frutinovelas
+```
+Fresa, Plátano y Limón son los personajes fijos: se ven y suenan igual en todos los capítulos. Si en un capítulo aparece un personaje nuevo que te gusta (por ejemplo, Mango), agrégalo a los personajes fijos (ver "Crear una serie nueva").
+
+Para ver todas las series que tienes: `python crear_video.py --listar-series`
 
 ### Opciones útiles
 
@@ -137,6 +164,7 @@ Al terminar, tu video está en `proyectos\david-y-goliat\salida\`.
 | Video vertical (TikTok, Reels, Shorts) | *(es lo normal, no hace falta nada)* |
 | Video horizontal para YouTube | `--formato horizontal` |
 | Los dos formatos | `--formato ambos` |
+| Otra serie | `--serie chinas` |
 | Más o menos escenas | `--escenas 10` |
 | Video más largo (en segundos) | `--segundos 90` |
 | Música de fondo | `--musica musica\epica.mp3` |
@@ -153,12 +181,38 @@ python crear_video.py "Daniel en el foso de los leones" --escenas 10 --formato a
 ### Si algo sale mal
 
 - **Vuelve a ejecutar el mismo comando.** El programa guarda todo lo que ya hizo y continúa desde donde se quedó, sin volver a cobrarte.
-- **¿No te gusta una imagen?** Borra ese archivo (por ejemplo `proyectos\david-y-goliat\imagenes_vertical\escena_03.png`) y ejecuta otra vez: solo se rehace esa.
-- **¿Un personaje sale mal en todas las escenas?** Borra su ficha en la carpeta `personajes` y las imágenes de escenas, y ejecuta otra vez.
-- **¿No te gusta una frase de la voz?** Corrige la frase en `guion.json`, borra el audio de esa escena en la carpeta `voz` y ejecuta otra vez.
+- **¿No te gusta una imagen?** Borra ese archivo (por ejemplo `proyectos\biblicas\david-y-goliat\imagenes_vertical\escena_03.png`) y ejecuta otra vez: solo se rehace esa.
+- **¿Un personaje sale mal en todas las escenas?** Borra su ficha (en la carpeta `personajes` del proyecto, o en `series\<serie>\personajes` si es un personaje fijo) y las imágenes de escenas, y ejecuta otra vez.
+- **¿No te gusta una frase de la voz?** Corrige la frase en `guion.json`. Luego, en la carpeta `voz`, borra `escena_03.wav`, `escena_03.json` y la carpeta `escena_03`, y ejecuta otra vez.
 - **"Falta la clave GEMINI_API_KEY"**: revisa que el archivo se llame exactamente `.env` y que la clave esté pegada sin espacios.
 - **"No encuentro FFmpeg"**: repite el paso 2 y cierra y abre la terminal.
 - **Error 429 o "RESOURCE_EXHAUSTED"**: llegaste al límite de uso o falta activar la facturación (paso 3).
+
+---
+
+## 🆕 Crear una serie nueva
+
+Cada serie es una carpeta dentro de `series` con un archivo `serie.json`. Para crear una nueva:
+
+1. Copia una carpeta parecida a lo que quieres (por ejemplo `series\chinas`) y ponle otro nombre corto, sin espacios ni tildes. Ejemplo: `series\mitos-griegos`.
+2. Abre `serie.json` con el Bloc de notas y cambia los textos entre comillas:
+
+| Campo | Qué es |
+|---|---|
+| `nombre` | Nombre bonito de la serie |
+| `modo` | `"narrador"` (una voz cuenta todo) o `"dialogos"` (los personajes hablan entre ellos) |
+| `continuidad` | `true` si los episodios continúan la historia (como una novela), `false` si cada video es independiente |
+| `voz_narrador` | Voz del narrador. Ejemplos: `Charon` (grave), `Orus` (firme), `Kore` (mujer, firme), `Leda` (joven), `Puck` (alegre), `Gacrux` (madura), `Sulafat` (cálida) |
+| `estilo_voz` | Cómo deben actuar las voces |
+| `estilo_visual` | Estilo de las imágenes, **en inglés** (Nano Banana entiende mejor). Ejemplo: `"Studio Ghibli inspired 2D anime style, soft watercolor colors"` |
+| `instrucciones_guion` | Explícale al guionista de qué trata la serie y qué reglas seguir |
+| `cierre` | La frase de despedida de cada video |
+| `hashtags` | Hashtags que siempre se agregan |
+| `personajes_recurrentes` | Personajes fijos: `nombre`, `descripcion_visual` (en inglés, muy concreta: colores, ropa, detalles) y `voz` |
+
+3. Guarda y úsala: `python crear_video.py "Hércules y el león de Nemea" --serie mitos-griegos`
+
+Ojo con el formato: cada texto va entre comillas `" "` y los elementos se separan con comas. Si te equivocas, el programa te dice en qué línea está el error.
 
 ---
 
@@ -194,11 +248,16 @@ Para **máxima calidad** de imagen, pon `MODELO_IMAGEN=gemini-3-pro-image` (Nano
 
 ```
 crear_video.py            ← el programa que ejecutas
-biblia_videos/
-  config.py               ← lee tu .env (clave, modelos, voz)
+series/
+  biblicas/serie.json     ← configuración de cada serie
+  chinas/serie.json
+  frutinovelas/serie.json
+videos_ia/
+  config.py               ← lee tu .env (clave y modelos)
+  series.py               ← carga las series y recuerda los episodios anteriores
   guion.py                ← paso 1: guion con Gemini
-  imagenes.py             ← paso 2: fichas de personajes y escenas (Nano Banana)
-  voz.py                  ← paso 3: narración (Gemini TTS o ElevenLabs)
+  voz.py                  ← paso 2: narrador o diálogos (Gemini TTS o ElevenLabs)
+  imagenes.py             ← paso 3: fichas de personajes y escenas (Nano Banana)
   animacion.py            ← opcional: clips animados (Gemini Omni)
   montaje.py              ← paso 4: video final con FFmpeg
   subtitulos.py           ← subtítulos sincronizados
