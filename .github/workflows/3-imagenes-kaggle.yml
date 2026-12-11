@@ -66,6 +66,14 @@ jobs:
             echo "::error::Faltan los secretos KAGGLE_USERNAME y/o KAGGLE_API_TOKEN. Mira la sección 'Imágenes automáticas con Kaggle' del README."
             exit 1
           fi
+          # Ocultar las claves también en minúsculas (Kaggle a veces las repite así en sus mensajes)
+          for V in "$KAGGLE_USERNAME" "$KAGGLE_API_TOKEN" "${KAGGLE_KEY:-}"; do
+            [ -n "$V" ] && echo "::add-mask::$(echo "$V" | tr 'A-Z' 'a-z')"
+          done
+          if ! echo "$KAGGLE_USERNAME" | grep -Eq '^[A-Za-z0-9-]{1,40}$' || echo "$KAGGLE_USERNAME" | grep -qi '^kgat_'; then
+            echo "::error::El secreto KAGGLE_USERNAME no parece un nombre de usuario (¿pegaste ahí el token?). Debe ser tu usuario de Kaggle, el que sale en kaggle.com/TU-USUARIO. El token va en KAGGLE_API_TOKEN."
+            exit 1
+          fi
           pip install -q kaggle six python-dotenv
           python -c "
           import os, sys
@@ -106,7 +114,11 @@ jobs:
               "dataset_sources": [], "competition_sources": [], "kernel_sources": [], "model_sources": [],
           }, open("/tmp/kernel/kernel-metadata.json", "w"), indent=1)
           PY
-          kaggle kernels push -p /tmp/kernel --accelerator NvidiaTeslaT4
+          kaggle kernels push -p /tmp/kernel --accelerator NvidiaTeslaT4 2>&1 | tee /tmp/push.txt
+          if grep -qi "error\|denied\|invalid\|unauthorized" /tmp/push.txt; then
+            echo "::error::Kaggle no aceptó el trabajo. Revisa que KAGGLE_USERNAME sea tu usuario, que KAGGLE_API_TOKEN sea un token vigente y que tu celular esté verificado en Kaggle."
+            exit 1
+          fi
 
       - name: Esperar a que Kaggle termine (unos 15-30 minutos)
         run: |
@@ -117,6 +129,9 @@ jobs:
             echo "$(date +%H:%M) $ESTADO"
             case "$ESTADO" in
               *complete*) exit 0 ;;
+              *denied*|*"cannot access"*|*"not found"*|*unauthorized*|*401*|*403*|*404*)
+                echo "::error::Kaggle no deja ver el trabajo: revisa que KAGGLE_USERNAME sea tu usuario de Kaggle (no el token)."
+                exit 1 ;;
               *error*|*cancel*|*fail*)
                 echo "::error::Kaggle no pudo terminar. Mira el registro en https://www.kaggle.com/code/$KERNEL"
                 exit 1 ;;
